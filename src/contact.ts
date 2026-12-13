@@ -38,6 +38,16 @@ export function initContact(
   const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
   const status = form.querySelector<HTMLElement>("[data-feedback]")!;
   const container = form.querySelector<HTMLElement>(".verification")!;
+  const slot = container.querySelector<HTMLElement>(".turnstile-slot")!;
+  const label = container.querySelector<HTMLElement>("[data-verification-label]")!;
+  const retry = container.querySelector<HTMLButtonElement>("[data-retry]")!;
+  const labels = {
+    checking: t("Vérification en cours…", "Checking…"),
+    interactive: t("Vérification requise", "Verification required"),
+    verified: t("Vérification réussie", "Verification complete"),
+    error: t("Vérification indisponible", "Verification unavailable"),
+    timeout: t("Vérification expirée", "Verification expired"),
+  };
   const live = ["thomastp.ch", "www.thomastp.ch"].includes(location.hostname);
   const send = t("Envoyer le message", "Send message");
   const captchaError = t(
@@ -49,37 +59,56 @@ export function initContact(
     id: string | undefined,
     api: Turnstile | undefined;
   const update = () => {
-    container.toggleAttribute("data-verified", Boolean(token));
     submit.disabled = !token || pending;
     submit.textContent = pending ? t("Envoi en cours…", "Sending…") : send;
   };
   const theme = () => (document.documentElement.classList.contains("night") ? "dark" : "light");
+  const size = () => (slot.clientWidth < 304 ? "compact" : "normal");
+  let layout = "";
+  function show(state: keyof typeof labels, value = "") {
+    if (signal.aborted) return;
+    token = value;
+    container.dataset.state = state;
+    label.textContent = labels[state];
+    retry.hidden = state !== "error" && state !== "timeout";
+    update();
+  }
   function render() {
     if (!api || signal.aborted) return;
+    const currentLayout = theme() + size();
     if (id !== undefined) api.remove(id);
-    token = "";
-    update();
-    id = api.render(container, {
-      sitekey: "0x4AAAAAAClx2gXi6bWmEyc7",
-      theme: theme(),
-      size: container.clientWidth < 300 ? "compact" : "flexible",
-      language: lang,
-      "response-field": false,
-      callback: (value: string) => {
-        token = value;
-        update();
-        if (status.textContent === captchaError) status.textContent = "";
-      },
-      "expired-callback": () => {
-        token = "";
-        update();
-      },
-      "error-callback": () => {
-        token = "";
-        status.textContent = captchaError;
-        update();
-      },
-    });
+    id = undefined;
+    layout = currentLayout;
+    show("checking");
+    try {
+      id = api.render(slot, {
+        sitekey: "0x4AAAAAAClx2gXi6bWmEyc7",
+        appearance: "interaction-only",
+        theme: theme(),
+        size: size(),
+        language: lang,
+        retry: "never",
+        "response-field": false,
+        "before-interactive-callback": () => show("interactive"),
+        "after-interactive-callback": () => {
+          if (container.dataset.state === "interactive") show("checking");
+        },
+        callback: (value: string) => {
+          if (!value) return show("error");
+          show("verified", value);
+          if (status.textContent === captchaError) status.textContent = "";
+        },
+        "expired-callback": () => show("checking"),
+        "timeout-callback": () => show("timeout"),
+        "unsupported-callback": () => show("error"),
+        "error-callback": () => {
+          show("error");
+          return true;
+        },
+      });
+    } catch {
+      show("error");
+    }
   }
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -141,9 +170,10 @@ export function initContact(
     } finally {
       fields.forEach((f) => (f.readOnly = false));
       pending = false;
-      token = "";
-      if (!signal.aborted && id !== undefined) api?.reset(id);
-      update();
+      if (!signal.aborted && id !== undefined) {
+        show("checking");
+        api?.reset(id);
+      }
     }
   };
   if (!live) {
@@ -152,23 +182,31 @@ export function initContact(
     status.innerHTML = `<a href="https://thomastp.ch/#contact">${t("Envoyer depuis thomastp.ch", "Send from thomastp.ch")} ↗</a>`;
     return;
   }
-  update();
-  const observer = new MutationObserver(() => render());
+  const syncLayout = () => {
+    if (api && theme() + size() !== layout) render();
+  };
+  const observer = new MutationObserver(syncLayout);
+  const resize = new ResizeObserver(syncLayout);
+  resize.observe(slot);
   observer.observe(document.documentElement, { attributeFilter: ["class"] });
   signal.addEventListener(
     "abort",
     () => {
       observer.disconnect();
+      resize.disconnect();
       if (id !== undefined) api?.remove(id);
     },
     { once: true },
   );
-  void loadWidget()
-    .then((widget) => {
-      api = widget;
+  const startCheck = async () => {
+    show("checking");
+    try {
+      api = await loadWidget();
       render();
-    })
-    .catch(() => {
-      status.textContent = captchaError;
-    });
+    } catch {
+      show("error");
+    }
+  };
+  retry.onclick = startCheck;
+  void startCheck();
 }

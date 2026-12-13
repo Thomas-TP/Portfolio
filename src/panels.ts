@@ -121,7 +121,22 @@ ${chips(["Tauri", "Rust", "React", "TypeScript"])}
  <form class="contact-form" method="post"><label>${t("Ton nom", "Your name")}<input name="sender" autocomplete="name" required maxlength="100"></label>
  <label>${t("Ton e-mail", "Your email")}<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
  <label>Message<textarea name="message" rows="4" required maxlength="1500"></textarea></label>
- <div class="verification"></div>
+ <div class="verification" data-state="checking">
+  <div class="verification-info">
+   <svg class="auth-shield" viewBox="0 0 36 40" aria-hidden="true">
+    <path fill="currentColor" d="M18 1C21 3.6 27 6 32 7Q34 7.4 34 10V18Q34 32 18 39Q2 32 2 18V10Q2 7.4 4 7C9 6 15 3.6 18 1Z"/>
+    <g fill="none" stroke="#141412" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
+     <circle class="shield-progress" cx="18" cy="19" r="7" stroke-dasharray="30 14"/>
+     <path class="shield-check" pathLength="1" d="m10.5 19 5 5L26 13.5"/>
+     <path class="shield-alert" d="M18 12v8m0 5v.2"/>
+    </g>
+   </svg>
+   <div><strong role="status" data-verification-label></strong>
+   <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener noreferrer">${t("Protégé par Cloudflare Turnstile", "Protected by Cloudflare Turnstile")}</a></div>
+   <button type="button" data-retry hidden>${t("Réessayer", "Retry")}</button>
+  </div>
+  <div class="turnstile-slot"></div>
+ </div>
  <button type="submit" class="btn" disabled>${t("Envoyer le message", "Send message")}</button>
  <small role="status" data-feedback></small></form><div class="line">${link("https://www.linkedin.com/in/thomas-tp", "LinkedIn")}${link(github, "GitHub")}${link("https://wa-redirect.thomastp.workers.dev/", "WhatsApp")}</div>`,
       ];
