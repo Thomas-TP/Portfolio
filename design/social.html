@@ -66,15 +66,15 @@
         color: #dddde1;
       }
       footer {
-        top: 441px;
+        top: 429px;
         gap: 14px;
         color: #c7c7cc;
       }
       .lake {
         position: absolute;
-        width: 177px;
-        left: 86px;
-        top: 487px;
+        width: 202px;
+        left: 72px;
+        top: 478px;
       }
       aside {
         position: absolute;
@@ -86,13 +86,7 @@
         background: #ffde29;
         overflow: hidden;
       }
-      aside:before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(#5c3e0155 1.8px, transparent 2px) 0 0/15px 15px;
-        mask-image: linear-gradient(45deg, #000, transparent 37%, transparent 65%, #000);
-      }
+
       aside img {
         position: absolute;
         width: 500px;
@@ -156,24 +150,14 @@
           <path d="M15 5v20M5 15h20" stroke="white" stroke-width="6" /></svg
         >Arc lémanique
       </footer>
-      <!-- Simplified from Natural Earth 1:10m, Lake Geneva. -->
-      <svg class="lake" viewBox="-5 -5 250 150" aria-label="Lac Léman">
-        <defs>
-          <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
-            <circle cx="3" cy="3" r="1.95" fill="#ffde29" />
-          </pattern>
-          <path
-            id="shore"
-            d="M2 136 C10 120 4 115 16 97 L34 68 Q44 58 51 43 Q60 24 73 25 Q89 26 102 12 Q109 4 122 3 C151 -2 162 12 189 18 Q202 20 214 27 C232 30 239 37 237 52 L232 61 Q226 65 219 57 C205 45 186 42 161 44 L125 48 Q112 50 107 56 Q101 63 91 65 L78 74 Q73 79 68 72 Q63 65 50 67 C43 71 32 87 24 105 Q16 126 2 136 Z"
-          />
-        </defs>
-        <use href="#shore" fill="#ffde29" opacity=".14" />
-        <use
-          href="#shore"
-          fill="url(#dots)"
+      <!-- Contour simplifié du Léman. Source : Portail des données SITG (État de Genève), extrait le 13.12.2026. -->
+      <svg class="lake" viewBox="-2 -2 324 190" aria-label="Lac Léman">
+        <path
+          fill="#ffde29"
           stroke="#ffde29"
           stroke-linejoin="round"
-          stroke-width="3.5"
+          stroke-width="1.5"
+          d="M184,2 Q181,0 177,2 L170,5 Q167,7 164,7 L161,7 Q158,7 157,5 L155,4 Q154,2 151,2 L149,2 Q147,2 145,5 L139,12 Q136,16 134,17 L132,18 Q129,19 129,21 L128,22 Q128,24 125,25 L108,33 Q104,35 101,34 L99,33 Q95,32 91,32 L85,33 Q81,34 78,37 L73,42 Q70,44 67,47 L61,54 Q58,57 57,60 L53,72 Q52,76 49,75 L48,75 Q45,74 44,75 L43,76 Q41,77 39,81 L27,98 Q24,101 23,105 L21,114 Q20,118 18,121 L12,129 Q9,132 9,136 L8,148 Q7,152 5,154 L4,156 Q1,158 1,162 L1,169 Q0,173 2,176 L2,179 Q4,183 3,184 L2,185 Q1,186 4,184 L7,183 Q10,181 10,181 L9,180 Q8,179 9,179 L10,180 Q11,180 13,176 L17,170 Q18,166 19,162 L20,155 Q21,151 22,150 L24,150 Q25,150 28,146 L33,139 Q36,136 37,132 L51,103 Q53,100 56,97 L60,93 Q63,90 66,89 L69,88 Q72,87 76,88 L79,89 Q83,90 84,93 L85,96 Q86,100 90,102 L95,104 Q99,105 101,102 L106,97 Q108,94 111,94 L113,94 Q116,94 119,92 L131,87 Q135,85 136,81 L136,78 Q137,74 141,72 L146,69 Q149,67 153,69 L159,72 Q162,73 166,73 L196,67 Q199,67 203,66 L232,66 Q236,65 239,67 L259,73 Q262,74 265,74 L266,74 Q269,74 272,75 L275,77 Q278,79 282,79 L285,79 Q289,79 290,77 L290,75 Q290,73 294,74 L311,74 Q315,74 316,73 L316,72 Q318,71 318,68 L319,67 Q320,64 318,60 L317,57 Q315,53 314,53 L313,53 Q312,53 310,50 L309,49 Q308,46 304,45 L295,43 Q291,42 288,39 L282,33 Q279,30 275,29 L261,27 Q258,26 254,24 L247,19 Q244,17 240,18 L238,18 Q235,19 231,17 L220,10 Q216,8 212,8 L199,8 Q195,8 192,6Z"
         />
       </svg>
       <aside><img src="../public/memoji.webp" alt="" /></aside>

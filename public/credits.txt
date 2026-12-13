@@ -1,3 +1,9 @@
+Image de partage · Silhouette simplifiée du Léman
+
+Source : Portail des données SITG (État de Genève), extrait le 13.12.2026.
+GEO_LAC_LEMAN · https://sitg.ge.ch/jeudonnees/geo-lac-leman
+Contour du Léman simplifié, lissé et stylisé en jaune.
+
 @fontsource-variable/inter
 
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)

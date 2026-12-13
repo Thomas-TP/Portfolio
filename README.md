@@ -29,6 +29,8 @@ bun run build
 
 Le plug-in Cloudflare pour Vite produit le site et le Worker dans `.cloudflare/output`. La commande `bun run cf deploy --prebuilt` publie la dernière compilation et requiert l’accès au compte Cloudflare du projet.
 
+La silhouette du Léman a été simplifiée et stylisée à partir de [GEO_LAC_LEMAN](https://sitg.ge.ch/jeudonnees/geo-lac-leman). Source : Portail des données SITG (État de Genève), extrait le 13.12.2026.
+
 ## Intégrations
 
 - Le Worker transmet les mots du mini-jeu au dictionnaire de [Kategora](https://kategor.app/fr/).
