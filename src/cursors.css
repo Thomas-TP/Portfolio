@@ -1,0 +1,125 @@
+@media (any-pointer: fine) {
+  :root {
+    --arrow-cursor: url(/pointer.svg) 5 2, default;
+    --click-cursor: url(/cursors/hand.svg) 10 2, pointer;
+    --text-cursor: url(/cursors/text.svg) 12 14, text;
+    --grab-cursor: url(/cursors/grab.svg) 15 15, grab;
+    --drag-cursor: url(/cursors/drag.svg) 15 15, grabbing;
+    --range-cursor: url(/cursors/range.svg) 16 12, ew-resize;
+    --disabled-cursor: url(/cursors/disabled.svg) 12 12, not-allowed;
+    --wait-cursor: url(/cursors/wait.svg) 12 13, progress;
+    cursor: var(--arrow-cursor);
+  }
+  body,
+  main,
+  dialog,
+  dialog::backdrop,
+  .wordmark,
+  .details img {
+    cursor: var(--arrow-cursor);
+  }
+  :is(
+    .bar h2,
+    .details
+      :is(
+        p,
+        h1,
+        h2,
+        h3,
+        small,
+        strong,
+        kbd,
+        figcaption,
+        .chips,
+        .date,
+        .aside,
+        .identity,
+        .cms,
+        .lab,
+        .resume,
+        .story,
+        .line,
+        .round-top,
+        label,
+        output,
+        [role="status"]
+      )
+  ),
+  input,
+  textarea {
+    cursor: var(--text-cursor);
+  }
+  .details :is(a, button, summary),
+  button,
+  a,
+  summary,
+  .wordmark,
+  .board input[type="range"] {
+    cursor: var(--click-cursor);
+  }
+  :is(button, a, summary, .wordmark) *,
+  dialog .details :is(button, a, summary) * {
+    cursor: inherit;
+  }
+  .details .brand,
+  .details .identity img,
+  .details .resume img {
+    cursor: var(--arrow-cursor);
+  }
+  .board input[type="range"]::-webkit-slider-thumb {
+    cursor: var(--grab-cursor);
+  }
+  .board input[type="range"]:active::-webkit-slider-thumb {
+    cursor: var(--drag-cursor);
+  }
+  .board input[type="range"]::-moz-range-thumb {
+    cursor: var(--grab-cursor);
+  }
+  .board input[type="range"]:active::-moz-range-thumb {
+    cursor: var(--drag-cursor);
+  }
+  .board input[type="range"]:active {
+    cursor: var(--range-cursor);
+  }
+  .details .turntable[tabindex] {
+    cursor: var(--grab-cursor);
+  }
+  .details .turntable.dragging {
+    cursor: var(--drag-cursor);
+  }
+  .details .turntable canvas {
+    cursor: inherit;
+  }
+  .details button:disabled {
+    cursor: var(--disabled-cursor);
+  }
+  .details .round input:disabled {
+    cursor: var(--text-cursor);
+  }
+  .details :is([aria-busy="true"], .round button[type="submit"]:disabled, [data-import]:disabled) {
+    cursor: var(--wait-cursor);
+  }
+  .details .phone {
+    cursor:
+      url(/cursors/zoom-in.svg) 11 11,
+      zoom-in;
+  }
+  .details .enlarged button,
+  .enlarged::backdrop {
+    cursor:
+      url(/cursors/zoom-out.svg) 11 11,
+      zoom-out;
+  }
+  .details button kbd {
+    cursor: inherit;
+  }
+  textarea::-webkit-resizer {
+    cursor:
+      url(/cursors/resize.svg) 12 12,
+      nwse-resize;
+  }
+}
+::selection {
+  background: #ffde29;
+  color: #101011;
+}

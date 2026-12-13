@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ececef" />
+    <title>Thomas Prud'homme — Informatique, exploitation et infrastructure</title>
+    <meta
+      name="description"
+      content="Étudiant en informatique dans l’Arc lémanique, je crée Kategora, Swiss3Design et TomBoard. Découvrez mon parcours et mes projets."
+    />
+    <link rel="icon" href="/tp.svg" />
+    <link rel="preload" as="image" href="/thomas.jpg" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+      } catch {}
+    </script>
+    <style>
+      html {
+        background: #ececef;
+      }
+      html[data-theme="dark"] {
+        background: #0b0b0c;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) {
+          background: #0b0b0c;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="site"></main>
+    <dialog aria-labelledby="heading"></dialog>
+    <noscript
+      >Thomas Prud’homme · Étudiant en informatique · <a href="/cv-fr.pdf">Mon CV</a> ·
+      <a href="mailto:thomas@prudhomme.li">Contact</a></noscript
+    >
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>

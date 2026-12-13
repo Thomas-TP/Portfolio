@@ -1,0 +1,32 @@
+{
+  "name": "thomas-portfolio",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "oxlint src tests worker vite.config.ts cloudflare.config.ts && tsc --noEmit",
+    "format": "oxfmt src tests worker vite.config.ts cloudflare.config.ts index.html",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "lucide": "^1.91.0",
+    "motion": "^15.0.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "cf": "1.1.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

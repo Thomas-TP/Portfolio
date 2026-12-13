@@ -1,0 +1,16 @@
+node_modules/
+dist/
+tmp/
+output/
+Maquettes/
+Linkedin-*
+memoji-nobg.webp
+CV_*
+.dev.vars*
+.env*
+.cloudflare/
+.wrangler/
+.playwright-cli/
+*.log
+.DS_Store
+
