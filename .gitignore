@@ -9,7 +9,6 @@ CV_*
 .dev.vars*
 .env*
 .cloudflare/
-.wrangler/
 .playwright-cli/
 *.log
 .DS_Store

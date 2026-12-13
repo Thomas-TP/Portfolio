@@ -891,6 +891,7 @@ dialog.panel-profil {
 }
 .verification {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   min-height: 77px;
   min-width: 0;
@@ -907,9 +908,10 @@ dialog.panel-profil {
 }
 .verification > div {
   width: 100%;
-  display: grid;
-  justify-items: center;
-  align-items: center;
+  min-width: 0;
+  line-height: 0;
+  text-align: center;
+  align-self: center;
 }
 .verification[data-verified] {
   border-color: var(--yellow);
@@ -930,5 +932,40 @@ dialog.panel-profil {
   }
   .contact-form textarea {
     height: 82px;
+  }
+}
+@media (max-width: 560px) {
+  .panel-contact .details {
+    padding-inline: 14px;
+  }
+  .panel-contact .line:last-child {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 6px;
+  }
+  .panel-contact .line:last-child .btn {
+    gap: 4px;
+    font-size: clamp(12px, 3.4vw, 14px);
+    padding-inline: 8px;
+    min-height: 42px;
+  }
+  .panel-contact .line:last-child svg {
+    width: 1em;
+    height: 1em;
+  }
+  .panel-contact textarea {
+    height: 88px;
+  }
+  .panel-contact .contact-form,
+  .panel-contact .details {
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .panel-contact .line:last-child .btn {
+    padding-inline: 6px;
+  }
+  .panel-contact .line:last-child svg {
+    display: none;
   }
 }
