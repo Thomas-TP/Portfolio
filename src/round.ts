@@ -58,7 +58,7 @@ export function initRound(form: HTMLFormElement, t: Translator, lang: string, si
     fields.innerHTML = labels
       .map(
         (label, i) =>
-          `<label><span>${label}<small></small></span><input autocomplete="off" spellcheck="false" autocorrect="off" maxlength="40" enterkeyhint="${i < count - 1 ? "next" : "done"}" disabled></label>`,
+          `<label><span><span class="text-run">${label}</span><small></small></span><input autocomplete="off" spellcheck="false" autocorrect="off" maxlength="40" enterkeyhint="${i < count - 1 ? "next" : "done"}" disabled></label>`,
       )
       .join("");
     form.closest("dialog")!.scrollTop = 0;

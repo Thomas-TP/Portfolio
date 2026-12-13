@@ -15,6 +15,10 @@ bun run dev
 
 Le site utilise TypeScript, Vite, Motion et Three.js. Le CV se charge à l’ouverture de la fiche. Le rendu 3D utilise une image de remplacement quand WebGL est indisponible.
 
+## Image de partage
+
+Après `bun install`, ouvrir [design/social.html](design/social.html) dans un navigateur. Attendre le chargement des polices et capturer l’élément `main` à l’échelle 1 en PNG (1 200 × 630 px). Enregistrer le résultat dans [public/og-portfolio.png](public/og-portfolio.png). Les balises Open Graph et X se trouvent dans `index.html`.
+
 ## Vérifications
 
 ```sh

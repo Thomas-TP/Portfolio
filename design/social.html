@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Thomas Prud’homme · Visuel de partage</title>
+    <style>
+      @font-face {
+        font-family: Tight;
+        src: url("../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2");
+        font-weight: 100 900;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101012;
+        color: #fbfbfc;
+        font-family: Tight, sans-serif;
+      }
+      main {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 80% 22%, #242427, transparent 60%), #101012;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 70px;
+        display: flex;
+        align-items: center;
+        font-size: 27px;
+        font-weight: 550;
+        letter-spacing: -0.02em;
+      }
+      header {
+        top: 52px;
+        gap: 17px;
+      }
+      header img {
+        width: 54px;
+      }
+      h1 {
+        position: absolute;
+        top: 143px;
+        left: 65px;
+        font-size: 95px;
+        line-height: 1;
+        letter-spacing: -0.041em;
+        margin: 0;
+        font-weight: 700;
+      }
+      h1 span {
+        color: #ffde29;
+      }
+      p {
+        position: absolute;
+        left: 70px;
+        top: 354px;
+        font-size: 39px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        margin: 0;
+        color: #dddde1;
+      }
+      footer {
+        top: 441px;
+        gap: 14px;
+        color: #c7c7cc;
+      }
+      .lake {
+        position: absolute;
+        width: 177px;
+        left: 86px;
+        top: 487px;
+      }
+      aside {
+        position: absolute;
+        right: 77px;
+        top: 83px;
+        width: 452px;
+        height: 464px;
+        border-radius: 74px;
+        background: #ffde29;
+        overflow: hidden;
+      }
+      aside:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(#5c3e0155 1.8px, transparent 2px) 0 0/15px 15px;
+        mask-image: linear-gradient(45deg, #000, transparent 37%, transparent 65%, #000);
+      }
+      aside img {
+        position: absolute;
+        width: 500px;
+        bottom: -4px;
+        left: -24px;
+        filter: drop-shadow(0 16px 19px #9d4a1538);
+      }
+      .key {
+        position: absolute;
+        width: 198px;
+        left: 599px;
+        top: 22px;
+        filter: drop-shadow(8px 22px 14px #24140060);
+      }
+      .vase,
+      .wave {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        box-shadow:
+          inset 0 2px 2px #ffffff66,
+          0 5px 0 #bcbcc3,
+          0 21px 32px #0004;
+      }
+      .vase {
+        left: 645px;
+        bottom: 63px;
+        width: 146px;
+        height: 146px;
+        border-radius: 37px;
+        rotate: -12deg;
+        background: radial-gradient(#fff, #dbdce0);
+      }
+      .vase img {
+        height: 121px;
+        filter: drop-shadow(0 6px 4px #48251044);
+      }
+      .wave {
+        right: 44px;
+        bottom: 77px;
+        border-radius: 30px;
+        width: 162px;
+        height: 109px;
+        rotate: 12deg;
+        background: linear-gradient(145deg, #303033, #111113);
+        box-shadow:
+          inset 0 2px 2px #ffffff55,
+          0 5px 0 #080809,
+          0 19px 34px #0005;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="../public/tp.svg" alt="TP" />thomastp.ch</header>
+      <h1>Thomas<br />Prud’homme<span>.</span></h1>
+      <p>Étudiant en informatique</p>
+      <footer>
+        <svg width="30" height="30" viewBox="0 0 30 30">
+          <rect width="30" height="30" rx="6" fill="#ff383a" />
+          <path d="M15 5v20M5 15h20" stroke="white" stroke-width="6" /></svg
+        >Arc lémanique
+      </footer>
+      <!-- Simplified from Natural Earth 1:10m, Lake Geneva. -->
+      <svg class="lake" viewBox="-5 -5 250 150" aria-label="Lac Léman">
+        <defs>
+          <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.95" fill="#ffde29" />
+          </pattern>
+          <path
+            id="shore"
+            d="M2 136 C10 120 4 115 16 97 L34 68 Q44 58 51 43 Q60 24 73 25 Q89 26 102 12 Q109 4 122 3 C151 -2 162 12 189 18 Q202 20 214 27 C232 30 239 37 237 52 L232 61 Q226 65 219 57 C205 45 186 42 161 44 L125 48 Q112 50 107 56 Q101 63 91 65 L78 74 Q73 79 68 72 Q63 65 50 67 C43 71 32 87 24 105 Q16 126 2 136 Z"
+          />
+        </defs>
+        <use href="#shore" fill="#ffde29" opacity=".14" />
+        <use
+          href="#shore"
+          fill="url(#dots)"
+          stroke="#ffde29"
+          stroke-linejoin="round"
+          stroke-width="3.5"
+        />
+      </svg>
+      <aside><img src="../public/memoji.webp" alt="" /></aside>
+      <img class="key" src="../public/key-light.webp" alt="" />
+      <div class="vase"><img src="../public/vase-light.webp" alt="" /></div>
+      <div class="wave">
+        <svg width="120" height="70" viewBox="0 0 120 70">
+          <path
+            d="M5 31v8 M15 24v22 M25 15v40 M35 25v20 M45 20v30 M55 5v60 M65 13v44 M75 27v16 M85 20v30 M95 15v40 M105 25v20 M115 32v6"
+            stroke="#ffde29"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    </main>
+  </body>
+</html>

@@ -118,9 +118,9 @@ ${chips(["Tauri", "Rust", "React", "TypeScript"])}
         `
  <p>${t("Une question, un projet ou une opportunité ?", "Have a question, a project or an opportunity?")}</p>
  <div class="line"><a href="mailto:${email}">${email}</a><button class="copy" title="${t("Copier", "Copy")}" aria-label="${t("Copier", "Copy")}">${createElement(Copy).outerHTML}</button><span role="status"></span></div>
- <form class="contact-form" method="post"><label>${t("Ton nom", "Your name")}<input name="sender" autocomplete="name" required maxlength="100"></label>
- <label>${t("Ton e-mail", "Your email")}<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
- <label>Message<textarea name="message" rows="4" required maxlength="1500"></textarea></label>
+ <form class="contact-form" method="post"><div class="contact-field"><label for="sender">${t("Ton nom", "Your name")}</label><input id="sender" name="sender" autocomplete="name" required maxlength="100"></div>
+ <div class="contact-field"><label for="email">${t("Ton e-mail", "Your email")}</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+ <div class="contact-field"><label for="message">Message</label><textarea id="message" name="message" rows="4" required maxlength="1500"></textarea></div>
  <div class="verification" data-state="checking">
   <div class="verification-info">
    <svg class="auth-shield" viewBox="0 0 36 40" aria-hidden="true">
@@ -147,6 +147,20 @@ ${chips(["Tauri", "Rust", "React", "TypeScript"])}
       ];
   }
 }
+// Inline spans follow each rendered line, including when the text wraps after a resize.
+function markTextRuns(root: Element) {
+  for (const block of root.querySelectorAll("p, h1, h2, h3, small, .resume *")) {
+    if (block.closest("a, button, summary, svg")) continue;
+    for (const node of Array.from(block.childNodes)) {
+      if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+      const run = document.createElement("span");
+      run.className = "text-run";
+      node.replaceWith(run);
+      run.append(node);
+    }
+  }
+}
+
 export function initPanel(
   dialog: HTMLDialogElement,
   view: Section,
@@ -184,7 +198,9 @@ export function initPanel(
     const html = lang === "fr" ? import("./resume/fr.html?raw") : import("./resume/en.html?raw");
     void Promise.all([html, import("./resume/resume.css")])
       .then(([content]) => {
-        if (!signal.aborted) resume.innerHTML = content.default;
+        if (signal.aborted) return;
+        resume.innerHTML = content.default;
+        markTextRuns(resume);
       })
       .catch(() => {
         resume.textContent = t(
@@ -196,6 +212,7 @@ export function initPanel(
   }
   if (view === "tomboard") initBoard(dialog.querySelector(".board")!, t, signal);
   if (view === "defi" && form) initRound(form, t, lang, signal);
+  markTextRuns(dialog);
   if (view === "swiss3design") {
     const holder = dialog.querySelector<HTMLElement>(".turntable")!;
     void import("./objects")

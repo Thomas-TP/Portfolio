@@ -18,36 +18,26 @@
   .details img {
     cursor: var(--arrow-cursor);
   }
-  :is(
-    .bar h2,
-    .details
-      :is(
-        p,
-        h1,
-        h2,
-        h3,
-        small,
-        strong,
-        kbd,
-        figcaption,
-        .chips,
-        .date,
-        .aside,
-        .identity,
-        .cms,
-        .lab,
-        .resume,
-        .story,
-        .line,
-        .round-top,
-        label,
-        output,
-        [role="status"]
-      )
-  ),
+  .text-run,
+  .details
+    :is(
+      .contact-field label,
+      .fields small,
+      .chips span,
+      .identity strong,
+      .identity span,
+      #stats,
+      figcaption,
+      .countdown b,
+      output,
+      [role="status"]
+    ),
   input,
   textarea {
     cursor: var(--text-cursor);
+  }
+  .details :is(.identity strong, .identity span, [role="status"]) {
+    width: fit-content;
   }
   .details :is(a, button, summary),
   button,

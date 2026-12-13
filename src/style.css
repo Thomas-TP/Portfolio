@@ -82,10 +82,15 @@ a {
 }
 button:focus-visible,
 a:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
+input[type="range"]:focus-visible {
   outline: 3px solid #3683fd;
   outline-offset: 3px;
+}
+input:not([type="range"]):focus,
+textarea:focus {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+  border-color: color-mix(in srgb, var(--ink) 55%, var(--line));
 }
 svg {
   display: block;
@@ -284,13 +289,16 @@ h2 {
 .portrait {
   width: min(34%, 32vh);
   aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
+  /* Keep the antialiased edge inside the images, even at fractional pixel sizes. */
+  mask-image: radial-gradient(
+    circle closest-side,
+    #000 calc(100% - 1.5px),
+    transparent calc(100% - 0.5px)
+  );
   position: absolute;
   right: var(--pad);
   top: 50%;
   transform: translateY(-50%);
-  background: var(--yellow);
 }
 .portrait img {
   position: absolute;
@@ -303,6 +311,10 @@ h2 {
     opacity 0.4s;
 }
 .portrait .avatar {
+  background: var(--yellow);
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   opacity: 0;
   transform: translateY(80%) rotate(14deg);
 }
@@ -954,6 +966,7 @@ dialog.panel-cv {
   padding-top: 24px;
 }
 form,
+.contact-field,
 label {
   display: grid;
   gap: 7px;
@@ -964,6 +977,9 @@ form {
 label {
   font-size: 14px;
   font-weight: 590;
+}
+.contact-field label {
+  justify-self: start;
 }
 input,
 textarea {
