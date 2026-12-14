@@ -5,6 +5,17 @@
   align-items: center;
 }
 .resume {
+  & .cv-document {
+    grid-column: 1/-1;
+    padding: 24px;
+    background: white;
+  }
+  & .cv-document img {
+    max-width: 100%;
+  }
+  & .cv-document p {
+    margin-block: 0.8em;
+  }
   display: grid;
   grid-template-columns: minmax(0, 31fr) minmax(0, 69fr);
   background: #f3f7fb;

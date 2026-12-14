@@ -46,4 +46,9 @@ function portfolio(): Plugin {
     },
   };
 }
-export default defineConfig({ plugins: [portfolio(), cloudflare()] });
+export default defineConfig({
+  environments: {
+    client: { build: { rolldownOptions: { input: ["index.html", "admin/index.html"] } } },
+  },
+  plugins: [portfolio(), cloudflare()],
+});

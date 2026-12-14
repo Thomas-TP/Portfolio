@@ -145,7 +145,12 @@ export function initPanel(
   }
   if (view === "cv") {
     const resume = dialog.querySelector<HTMLElement>(".resume")!;
-    const html = lang === "fr" ? import("./resume/fr.html?raw") : import("./resume/en.html?raw");
+    const html = fetch("/api/cv/" + lang, { signal, cache: "no-store" }).then(async (response) => {
+      if (response.status === 204)
+        return lang === "fr" ? import("./resume/fr.html?raw") : import("./resume/en.html?raw");
+      if (!response.ok) throw new Error("CV unavailable");
+      return { default: ((await response.json()) as { html: string }).html };
+    });
     void html
       .then((content) => {
         if (signal.aborted) return;

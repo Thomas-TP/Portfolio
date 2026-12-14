@@ -21,7 +21,17 @@ Le français est servi à la racine et l’anglais sous `/en/`. Les cartes sont 
 
 Les chemins et descriptions se trouvent dans `src/pages.ts`. Les textes des projets et du parcours sont partagés dans `src/stories.ts`. La compilation génère le HTML des deux langues, les données structurées, les liens entre traductions, `robots.txt` et `sitemap.xml`. Les deux variantes du mini-jeu restent hors index.
 
-Pour mettre à jour le CV, garder ensemble les versions HTML de `src/resume/` et les PDF `public/cv-fr.pdf` et `public/cv-en.pdf`. Ces PDF sont également ceux du site de liens. À la fin du stage, revoir les textes de présentation et les CV dans les deux langues.
+## Publication des CV
+
+Depuis [l’administration](https://thomastp.ch/admin), choisir ou déposer un PDF et un fichier HTML par langue. Les modifications partielles sont possibles. Contrôler les aperçus et les coordonnées avant de publier. La publication remplace les documents sélectionnés ensemble, sans nouveau déploiement. L’historique permet de rétablir une version complète.
+
+- Les PDF de 8 Mo maximum sont servis sur `/cv-fr.pdf` et `/cv-en.pdf`. Les pages `/cv/` et `/en/resume/` utilisent les mêmes contenus que le lecteur interactif.
+- Les HTML UTF-8 de 2 Mo maximum sont adaptés au style du portfolio. Les scripts, styles incorporés et images distantes sont écartés. Les images PNG, JPEG et WebP intégrées sont acceptées. Vérifier la mise en page si le modèle change.
+- Les fichiers sélectionnés restent dans le navigateur jusqu’à la publication, sauf l’aperçu HTML qui envoie temporairement le fichier au Worker pour traitement.
+- R2 conserve les versions dans un espace privé. Seul le catalogue détermine les documents actifs. La version initiale correspond aux fichiers de `src/resume/` et `public/cv-*.pdf` du déploiement.
+- Cloudflare Access couvre `/admin` et ses sous-chemins. Le Worker vérifie aussi le jeton signé, son audience et l’identité autorisée. Tout changement de compte doit être reporté dans la règle Access et dans `worker/documents.ts`.
+
+Les textes de présentation, les métadonnées et les disponibilités en dehors du CV se modifient séparément.
 
 ## Image de partage
 

@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
     name: "portfolio-thomastp",
@@ -8,6 +8,18 @@ export default defineConfig({
     observability: { enabled: true, headSamplingRate: 0.1, redactQueryString: true },
     compatibilityDate: "2026-12-01",
     entrypoint: "./worker/index.ts",
-    assets: { runWorkerFirst: ["/api/check"] },
+    env: { ASSETS: bindings.assets(), CV: bindings.r2({ name: "thomastp-portfolio-cv" }) },
+    assets: {
+      runWorkerFirst: [
+        "/api/check",
+        "/admin",
+        "/admin/*",
+        "/cv-fr.pdf",
+        "/cv-en.pdf",
+        "/cv/",
+        "/en/resume/",
+        "/api/cv/*",
+      ],
+    },
   },
 });

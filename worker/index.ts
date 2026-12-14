@@ -1,3 +1,4 @@
+import { documents, type Env } from "./documents";
 const headers = { "Cache-Control": "no-store" };
 const fail = (status: number) => Response.json({ error: status }, { status, headers });
 
@@ -48,7 +49,12 @@ export async function check(request: Request, send = fetch) {
   }
 }
 export default {
-  fetch(request: Request) {
-    return check(request);
+  async fetch(request: Request, env: Env) {
+    if (new URL(request.url).pathname === "/api/check") return check(request);
+    try {
+      return await documents(request, env);
+    } catch {
+      return new Response("Service indisponible", { status: 503, headers });
+    }
   },
 };
