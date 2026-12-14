@@ -6,9 +6,13 @@ export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
 const ease = "cubic-bezier(.2,.85,.19,1)";
 let moving: ViewTransition | undefined;
+let pendingChange: (() => void) | undefined;
 
 export function stopTransition() {
   moving?.skipTransition();
+  // A new click may arrive before the browser took the first snapshot.
+  // Commit the preceding action exactly once before reading the controls.
+  pendingChange?.();
   moving = undefined;
   delete root.dataset.motion;
 }
@@ -35,7 +39,13 @@ function switchView(kind: "theme" | "language", change: () => void) {
     return;
   }
   root.dataset.motion = kind;
-  const transition = document.startViewTransition(change);
+  const commit = () => {
+    if (pendingChange !== commit) return;
+    pendingChange = undefined;
+    change();
+  };
+  pendingChange = commit;
+  const transition = document.startViewTransition(commit);
   moving = transition;
   void transition.ready.catch(() => {});
   const clear = () => {

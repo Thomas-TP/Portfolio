@@ -239,6 +239,7 @@ document.addEventListener("click", (e) => {
   }
   first = false;
   if (data.theme) {
+    stopTransition();
     const mode = data.theme;
     if (mode === (root.dataset.theme ?? "auto")) return;
     changeTheme(el, mode === "dark" || (mode === "auto" && system.matches), () => {
@@ -249,6 +250,7 @@ document.addEventListener("click", (e) => {
   }
   if (data.lang === "fr" || data.lang === "en") {
     e.preventDefault();
+    stopTransition();
     const next = data.lang;
     if (next === lang) return;
     history.pushState(null, "", urlFor("home", next) + location.search);
