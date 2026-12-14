@@ -62,7 +62,7 @@ button,
 nav,
 .intro,
 .publish,
-dialog li {
+.admin-list > li {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -107,7 +107,7 @@ main {
 nav,
 .intro,
 .modal-bar,
-dialog li {
+.admin-list > li {
   justify-content: space-between;
 }
 nav {
@@ -132,14 +132,16 @@ nav {
 .intro p,
 .summary p,
 .help,
-small,
+main small,
+.admin-list small,
 dialog > p {
   color: var(--muted);
 }
 .access,
 .help,
 #notice,
-small {
+main small,
+.admin-list small {
   font-size: 14px;
 }
 .square,
@@ -363,25 +365,24 @@ dialog::backdrop {
   background: #06060899;
   backdrop-filter: blur(9px);
 }
-dialog h2 {
+.modal-bar h2 {
   font-size: 26px;
 }
-dialog ul,
-dialog ol {
+.admin-list {
   padding: 0;
   margin: 20px 0;
   list-style: none;
 }
-dialog li {
+.admin-list > li {
   padding: 14px 0;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
   font-size: 14px;
 }
-dialog li strong {
+.admin-list > li strong {
   flex: none;
 }
-dialog small {
+.admin-list small {
   display: block;
 }
 .modal-bar {
@@ -409,11 +410,16 @@ dialog small {
   overflow: auto;
   border-radius: 16px;
 }
+.preview .pdf-message {
+  text-align: center;
+  margin: 2em 0;
+}
 .external {
   margin-bottom: 8px;
   justify-content: center;
 }
-iframe {
+.preview iframe {
+  display: block;
   width: 100%;
   height: calc(100% - 38px);
   border: 0;
@@ -556,7 +562,7 @@ iframe {
   dialog:not(.large) {
     padding: 17px;
   }
-  dialog li {
+  .admin-list > li {
     flex-wrap: wrap;
   }
   .actions button {

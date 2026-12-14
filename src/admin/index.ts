@@ -41,6 +41,7 @@ let catalog: Catalog;
 let busy = false;
 let objectURL = "";
 let previewId = 0;
+let previewRequest: AbortController | undefined;
 
 async function api<T>(action: string, body?: FormData): Promise<T> {
   const response = await fetch("/admin/api/" + action, {
@@ -171,7 +172,10 @@ function modal(title: string, content: string, large = false) {
   dialog.querySelector("button")?.focus();
 }
 dialog.onclose = () => {
+  if (dialog.open) return;
   previewId++;
+  previewRequest?.abort();
+  previewRequest = undefined;
   if (objectURL) URL.revokeObjectURL(objectURL);
   objectURL = "";
   dialog.replaceChildren();
@@ -185,25 +189,49 @@ async function preview(slot: Slot) {
   const id = ++previewId;
   modal(
     label(slot) + (file ? " · Avant publication" : " · En ligne"),
-    '<div class="preview" >Chargement…</div>',
+    '<div class="preview" aria-busy="true">Chargement…</div>',
     true,
   );
   const area = dialog.querySelector<HTMLElement>(".preview")!;
-  if (isPDF(slot)) {
-    const url = file
-      ? (objectURL = URL.createObjectURL(file.slice(0, file.size, "application/pdf")))
-      : "/cv-" + lang + ".pdf";
-    area.innerHTML = `<a class="external" href="${url}" target="_blank" rel="noopener">Ouvrir le PDF ${icon(ArrowUpRight)}</a><iframe title="Aperçu PDF" src="${url}"></iframe>`;
-    return;
-  }
+  const request = new AbortController();
+  previewRequest = request;
   try {
+    if (isPDF(slot)) {
+      const path = "/cv-" + lang + ".pdf";
+      // Public PDFs forbid direct framing. Use the same temporary local preview as uploads.
+      let pdf: Blob;
+      if (file) {
+        pdf = file.slice(0, file.size, "application/pdf");
+      } else {
+        const res = await fetch(path, { cache: "no-store", signal: request.signal });
+        if (!res.ok || res.headers.get("content-type")?.split(";")[0] !== "application/pdf")
+          throw new Error("Impossible de charger le PDF en ligne.");
+        pdf = await res.blob();
+      }
+      if ((await pdf.slice(0, 5).text()) !== "%PDF-") throw new Error("Fichier PDF illisible.");
+      if (id !== previewId || !dialog.open) return;
+      objectURL = URL.createObjectURL(pdf);
+      area.innerHTML = `<a class="external" href="${file ? objectURL : path}" target="_blank" rel="noopener">Ouvrir le PDF ${icon(ArrowUpRight)}</a>`;
+      if (navigator.pdfViewerEnabled === false) {
+        area.insertAdjacentHTML(
+          "beforeend",
+          '<p class="pdf-message">Utilise le lien ci-dessus pour lire ce PDF sur ton appareil.</p>',
+        );
+        return;
+      }
+      const frame = document.createElement("iframe");
+      frame.title = "Aperçu PDF";
+      frame.src = objectURL;
+      area.append(frame);
+      return;
+    }
     let html: string;
     if (file) {
       const data = new FormData();
       data.append("file", file);
       html = (await api<{ html: string }>("preview", data)).html;
     } else {
-      const res = await fetch("/api/cv/" + lang, { cache: "no-store" });
+      const res = await fetch("/api/cv/" + lang, { cache: "no-store", signal: request.signal });
       if (!res.ok) throw new Error("Aperçu indisponible.");
       html =
         res.status === 204
@@ -216,14 +244,23 @@ async function preview(slot: Slot) {
     if (id !== previewId) return;
     area.innerHTML = `<div class="resume" lang="${lang}">${html}</div>`;
   } catch (e) {
+    if (request.signal.aborted) return;
     area.textContent = message(e);
+    area.setAttribute("role", "alert");
+    if (isPDF(slot) && !file)
+      area.insertAdjacentHTML(
+        "beforeend",
+        `<a class="external" href="/cv-${lang}.pdf" target="_blank" rel="noopener">Ouvrir le PDF ${icon(ArrowUpRight)}</a>`,
+      );
+  } finally {
+    area.removeAttribute("aria-busy");
   }
 }
 function history() {
   modal(
     "Historique",
     `<p>Chaque restauration crée une nouvelle version des quatre documents.</p>
- <ol>${catalog.versions.map((v, i) => `<li><div><strong>${when(v)}</strong><small>${v.restored ? "Restauration" : v.changed.map(label).join(" / ") || "CV du portfolio"}</small></div>${i ? `<button class="secondary" data-restore="${v.id}">${icon(RotateCcw)} Restaurer</button>` : "En ligne"}</li>`).join("")}</ol>`,
+ <ol class="admin-list">${catalog.versions.map((v, i) => `<li><div><strong>${when(v)}</strong><small>${v.restored ? "Restauration" : v.changed.map(label).join(" / ") || "CV du portfolio"}</small></div>${i ? `<button class="secondary" data-restore="${v.id}">${icon(RotateCcw)} Restaurer</button>` : "En ligne"}</li>`).join("")}</ol>`,
   );
 }
 function confirmChange(target?: string) {
@@ -235,7 +272,7 @@ function confirmChange(target?: string) {
   modal(
     v ? "Restaurer cette version ?" : "Publier les CV ?",
     `<p>${v ? `Les quatre documents seront remplacés par ceux de cette version. <strong>${when(v)}</strong>` : "Ces fichiers seront publics. Vérifie tes coordonnées et retire tout numéro privé."}</p>
- ${v ? "" : `<ul>${names}</ul>`}<p id="error" role="alert"></p>
+ ${v ? "" : `<ul class="admin-list">${names}</ul>`}<p id="error" role="alert"></p>
  <div class="actions"><button class="secondary" data-close>Annuler</button><button class="primary" data-confirm="${v?.id ?? ""}">${v ? "Restaurer" : "Publier maintenant"}</button></div>`,
   );
 }

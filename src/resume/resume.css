@@ -5,6 +5,7 @@
   align-items: center;
 }
 .resume {
+  color-scheme: light;
   & .cv-document {
     grid-column: 1/-1;
     padding: 24px;
@@ -31,13 +32,17 @@
   user-select: text;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
-  & p {
+  & :is(p, small) {
     color: #344a5e;
+  }
+  & .sidebar :is(p, small) {
+    color: inherit;
   }
   & h2,
   & h3,
   & h1 {
     font-family: Inter, sans-serif;
+    font-weight: 700;
     line-height: 1.23;
     letter-spacing: -0.025em;
     margin: 0;

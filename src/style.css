@@ -119,7 +119,7 @@ main {
   position: absolute;
   inset: 0;
 }
-header,
+:where(main) > header,
 .wordmark,
 .tools,
 .seg,
@@ -137,11 +137,11 @@ nav a,
   display: flex;
   align-items: center;
 }
-header,
+:where(main) > header,
 .bar {
   justify-content: space-between;
 }
-header {
+:where(main) > header {
   padding-inline: 0.5vw;
 }
 .monogram {
@@ -607,7 +607,7 @@ nav a:active {
     padding: max(12px, env(safe-area-inset-top)) 3.4vw max(12px, env(safe-area-inset-bottom));
     gap: var(--gap);
   }
-  header {
+  :where(main) > header {
     padding: 0 2px 3px;
   }
   .wordmark {
@@ -918,12 +918,12 @@ dialog::backdrop {
   letter-spacing: -0.022em;
   grid-template-columns: minmax(0, 1fr);
 }
-.details p,
-.details small,
+/* The public CV keeps its own palette even inside a dark panel. */
+.details :is(p, small):not(:where(.resume *)),
 #stats {
   color: var(--sub);
 }
-.details h3 {
+.details h3:not(:where(.resume *)) {
   font: 690 22px/1.2 Tight;
   letter-spacing: -0.025em;
 }
@@ -1401,10 +1401,10 @@ main.reading {
   width: min(100%, 1024px);
   padding: clamp(12px, 3vw, 36px);
 }
-.reading header {
+.reading > header {
   margin: 0 0 20px;
 }
-.reading header a {
+.reading > header a {
   padding: 10px 0;
   font-weight: 650;
 }
