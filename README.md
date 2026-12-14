@@ -52,7 +52,9 @@ La silhouette du Léman a été simplifiée et stylisée à partir de [GEO_LAC_L
 ## Intégrations
 
 - Le Worker transmet les mots du mini-jeu au dictionnaire de [Kategora](https://kategor.app/fr/).
-- Le formulaire de production utilise Cloudflare Turnstile et un service de contact indépendant. La clé de site est publique. La vérification du jeton et l’envoi des courriels sont effectués côté serveur.
+- Le formulaire envoie les messages à `POST /api/contact` sur le même domaine. Le Worker limite les tentatives, valide le formulaire et vérifie le jeton Turnstile, le domaine et l’action `portfolio_contact` avant tout envoi.
+- La liaison `CONTACT_MAIL` utilise Cloudflare Email Sending sur `portfolio.thomastp.ch`. L’expéditeur et le destinataire sont fixes. L’adresse du visiteur sert de `Reply-To`. Le modèle HTML et sa version texte sont dans `worker/mail.ts`.
+- La clé publique du widget est dans `src/contact.ts`. Le secret `CONTACT_TURNSTILE_SECRET` reste dans Cloudflare. Les tests utilisent des services simulés et n’envoient aucun message.
 - En local, la fiche de contact renvoie vers le formulaire hébergé sur le domaine autorisé.
 
 Les photos, CV et visuels de projets sont propres à ce portfolio. Les crédits des dépendances graphiques figurent dans [credits.txt](public/credits.txt).

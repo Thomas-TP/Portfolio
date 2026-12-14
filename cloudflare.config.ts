@@ -1,3 +1,5 @@
+import { sender } from "./worker/mail.ts";
+import { email } from "./src/pages.ts";
 import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
@@ -8,10 +10,20 @@ export default defineConfig({
     observability: { enabled: true, headSamplingRate: 0.1, redactQueryString: true },
     compatibilityDate: "2026-12-01",
     entrypoint: "./worker/index.ts",
-    env: { ASSETS: bindings.assets(), CV: bindings.r2({ name: "thomastp-portfolio-cv" }) },
+    env: {
+      CONTACT_TURNSTILE_SECRET: bindings.secret(),
+      CONTACT_MAIL: bindings.sendEmail({
+        allowedSenderAddresses: [sender],
+        allowedDestinationAddresses: [email],
+      }),
+      CONTACT_LIMIT: bindings.rateLimit({ namespace: "670214", simple: { limit: 5, period: 60 } }),
+      ASSETS: bindings.assets(),
+      CV: bindings.r2({ name: "thomastp-portfolio-cv" }),
+    },
     assets: {
       runWorkerFirst: [
         "/api/check",
+        "/api/contact",
         "/admin",
         "/admin/*",
         "/cv-fr.pdf",

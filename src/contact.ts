@@ -34,7 +34,6 @@ export function initContact(
   lang: string,
   signal: AbortSignal,
 ) {
-  const start = performance.now();
   const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
   const status = form.querySelector<HTMLElement>("[data-feedback]")!;
   const container = form.querySelector<HTMLElement>(".verification")!;
@@ -82,7 +81,8 @@ export function initContact(
     show("checking");
     try {
       id = api.render(slot, {
-        sitekey: "0x4AAAAAAClx2gXi6bWmEyc7",
+        sitekey: "0x4AAAAAAGvwyue38RZv_Rsd",
+        action: "portfolio_contact",
         appearance: "interaction-only",
         theme: theme(),
         size: size(),
@@ -121,20 +121,13 @@ export function initContact(
       status.textContent = t("Remplis tous les champs.", "Complete every field.");
       return;
     }
-    if (performance.now() - start < 3000) {
-      status.textContent = t(
-        "Patiente un instant puis confirme l’envoi.",
-        "Please wait a moment and confirm again.",
-      );
-      return;
-    }
     pending = true;
     update();
     status.textContent = "";
     const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea");
     fields.forEach((f) => (f.readOnly = true));
     try {
-      const response = await fetch("https://portfolio-contact.thomastp.workers.dev/", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -142,17 +135,22 @@ export function initContact(
           email,
           message,
           lang,
-          theme: theme(),
-          turnstileToken: token,
-          duration: Math.floor(performance.now() - start),
+          token,
         }),
-        signal: AbortSignal.timeout(18000),
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(20000),
       });
       if (response.ok && (await response.json()).success === true) {
         form.reset();
         status.textContent = t(
           "Merci, ton message a bien été envoyé.",
           "Thanks, your message has been sent.",
+        );
+      } else if (response.status === 400) {
+        status.textContent = t(
+          "Vérifie ton nom, ton adresse e-mail et ton message.",
+          "Check your name, email address and message.",
         );
       } else if (response.status === 429) {
         status.textContent = t(
@@ -179,7 +177,7 @@ export function initContact(
   if (!live) {
     container.hidden = true;
     submit.hidden = true;
-    status.innerHTML = `<a href="https://thomastp.ch/#contact">${t("Envoyer depuis thomastp.ch", "Send from thomastp.ch")} ↗</a>`;
+    status.innerHTML = `<a href="https://thomastp.ch/${lang === "fr" ? "" : "en/"}contact/">${t("Envoyer depuis thomastp.ch", "Send from thomastp.ch")} ↗</a>`;
     return;
   }
   const syncLayout = () => {
