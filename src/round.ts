@@ -1,5 +1,5 @@
 import { note } from "./sound";
-import type { Translator } from "./panels";
+import type { Translator } from "./pages";
 
 const letters = "BCDFGLMPRST";
 const pick = () => letters[Math.floor(Math.random() * letters.length)];

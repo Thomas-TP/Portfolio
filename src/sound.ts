@@ -1,5 +1,17 @@
 let context: AudioContext | undefined;
-export const sound = { on: localStorage.getItem("sound") !== "off" };
+export function remember(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Private storage can be disabled. */
+  }
+}
+export const sound = { on: true };
+try {
+  sound.on = localStorage.getItem("sound") !== "off";
+} catch {
+  /* Keep the default. */
+}
 export function note(hz: number, duration = 0.14, gain = 0.046, delay = 0) {
   if (!sound.on || !window.AudioContext) return;
   const ctx = (context ??= new AudioContext());

@@ -3,51 +3,22 @@ import "./style.css";
 import "./cards.css";
 import "./cursors.css";
 import { animate, stagger } from "motion";
-import {
-  createElement,
-  MapPin,
-  Sun,
-  Moon,
-  Monitor,
-  Cake,
-  Layers,
-  Volume2,
-  VolumeX,
-  ArrowUpRight,
-  FileText,
-  Mail,
-  X,
-  type IconNode,
-} from "lucide";
-import { faWhatsapp, faGithub, faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
-import { sound, signature, note, tap } from "./sound";
-import { panel, initPanel, sections, type Section } from "./panels";
+import { Volume2, VolumeX, X } from "lucide";
+import { sound, signature, note, tap, remember } from "./sound";
+import { panel, initPanel } from "./panels";
+import { home } from "./home";
+import { icon } from "./icons";
+import { metadata } from "./metadata";
+import { origin, pageAt, pages, translate, urlFor, type Section, type Page } from "./pages";
+import "./resume/resume.css";
 
 const site = document.querySelector("main")!,
   dialog = document.querySelector("dialog")!;
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
   system = matchMedia("(prefers-color-scheme: dark)");
-const preferred = localStorage.getItem("lang");
-let lang =
-  preferred === "en" || preferred === "fr"
-    ? preferred
-    : navigator.language.startsWith("en")
-      ? "en"
-      : "fr";
-const t = (fr: string, en: string) => (lang === "fr" ? fr : en);
-const icon = (node: IconNode) =>
-  createElement(node, { "aria-hidden": "true", "stroke-width": 1.85 }).outerHTML;
-const arrow = `<span class="arrow">${icon(ArrowUpRight)}</span>`;
-const brands = [
-  ["LinkedIn", "https://www.linkedin.com/in/thomas-tp", faLinkedinIn],
-  ["GitHub", "https://github.com/Thomas-TP", faGithub],
-  ["WhatsApp", "https://wa-redirect.thomastp.workers.dev/", faWhatsapp],
-] as const;
-const bars = [
-  7, 11, 8, 16, 20, 14, 9, 25, 40, 33, 48, 37, 22, 12, 31, 54, 72, 56, 33, 63, 95, 76, 48, 34, 47,
-  68, 44, 28, 15, 24, 41, 48, 28, 15, 7, 18, 12, 9, 6,
-];
+const lang = root.lang === "en" ? "en" : "fr";
+const t = translate(lang);
 const clock = new Intl.DateTimeFormat("fr-CH", {
   hour: "2-digit",
   minute: "2-digit",
@@ -89,54 +60,19 @@ function render() {
   const rev = ++revision;
   clean?.();
   const mode = applyTheme();
-  root.lang = lang;
-  document.title = "Thomas Prud'homme — " + t("Étudiant en informatique", "IT student");
-  const themeLabels = {
-    auto: t("Système", "System"),
-    light: t("Clair", "Light"),
-    dark: t("Sombre", "Dark"),
-  };
-  const mute = t("Couper le son", "Mute"),
-    unmute = t("Activer le son", "Enable sound");
-  site.innerHTML = `<header>
- <div class="wordmark"><svg viewBox="0 0 82 53" aria-label="TP" role="img"><path fill="currentColor" fill-rule="evenodd" d="M1 2H40V14H27V51H13V14H1ZM43 2H63C87 2 87 38 63 38H56V51H43ZM56 13V27H62C71 27 71 13 62 13Z"/></svg>
- <span class="flag" aria-hidden="true"></span><time></time></div>
- <a class="credit" href="https://calyroc.com/${lang}" target="_blank" rel="noopener noreferrer">${t("Créé par", "Created by")} <img src="/brands/calyroc.webp" alt=""><strong>Calyroc</strong></a>
- <div class="tools">
- <div class="seg">${["fr", "en"].map((l) => `<button data-lang="${l}" aria-pressed="${lang === l}" lang="${l}" aria-label="${l === "fr" ? "Français" : "English"}">${l.toUpperCase()}</button>`).join("")}</div>
- <button class="audio" data-sound aria-label="${sound.on ? mute : unmute}" title="${sound.on ? mute : unmute}">${icon(sound.on ? Volume2 : VolumeX)}</button>
- <div class="seg">${(
-   [
-     ["light", Sun],
-     ["auto", Monitor],
-     ["dark", Moon],
-   ] as const
- )
-   .map(
-     ([key, node]) =>
-       `<button data-theme="${key}" aria-pressed="${key === mode}" title="${themeLabels[key]}" aria-label="${themeLabels[key]}">${icon(node)}</button>`,
-   )
-   .join("")}</div>
- </div></header>
- <div class="grid">
- <button class="card profile" data-view="profil">
- <span class="portrait"><img src="/thomas.jpg" alt=""><img class="avatar" src="/memoji.webp" alt=""></span>
- <span class="who"><span class="name" role="heading" aria-level="1">Thomas<br>Prud'homme</span>
- <span class="job">${t("Étudiant en informatique", "IT student")}</span></span>
- <span class="bio"><span>${icon(MapPin)}${t("Arc lémanique", "Lake Geneva")}</span><span>${icon(Cake)}<span class="age"></span></span><span>${icon(Layers)}${t("Exploitation et<br> infrastructure", "Operations and<br> infrastructure")}</span></span>
- </button>
- <button class="card kategora" data-view="kategora">${arrow}
- <span class="title">Kategora</span><span class="subtitle">${t("Le petit bac en famille", "Family word game")}</span>
- <span aria-hidden="true" class="objects"><i>P</i><i>A</i><i>M</i><i>R</i><span class="key model"></span></span>
- </button>
- <button class="card swiss" data-view="swiss3design">${arrow}<span class="title">Swiss3Design</span><span class="subtitle">${t("Objets imprimés en 3D", "3D-printed objects")}</span>
- <span class="vase model" aria-hidden="true"></span></button>
- <button class="card tom" data-view="tomboard">${arrow}<span class="title">TomBoard</span><span class="subtitle">${t("Soundboard pour Windows", "Soundboard for Windows")}</span>
- <span class="wave" aria-hidden="true">${bars.map((v, i) => `<i style="--h:${v}%;--i:${i}"></i>`).join("")}</span></button>
- <button class="card journey" data-view="parcours">${arrow}<span class="title">${t("Parcours", "Journey")}</span><span class="subtitle"><b></b><span class="status"></span></span></button>
- <div class="actions"><button data-view="cv">${icon(FileText)}${t("Mon CV", "My CV")}</button><button data-view="contact">${icon(Mail)}Contact</button></div>
- <nav aria-label="${t("Réseaux", "Social links")}">${brands.map(([name, url, brand]) => `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}"><svg viewBox="0 0 ${brand.icon[0]} ${brand.icon[1]}" fill="currentColor"><path d="${brand.icon[4]}"/></svg></a>`).join("")}</nav>
- </div>`;
+  if (site.classList.contains("reading") || !site.querySelector(".grid")) {
+    site.classList.remove("reading");
+    site.innerHTML = home(lang, mode, sound.on);
+  }
+  const audio = site.querySelector<HTMLButtonElement>(".audio")!;
+  audio.title = t(
+    sound.on ? "Couper le son" : "Activer le son",
+    sound.on ? "Mute" : "Enable sound",
+  );
+  audio.setAttribute("aria-label", audio.title);
+  audio.innerHTML = icon(sound.on ? Volume2 : VolumeX);
+  site.querySelector<HTMLButtonElement>(".monogram")!.disabled = false;
+  root.classList.add("ready");
   refreshTime();
   if (canRender3D()) {
     void import("./objects")
@@ -147,13 +83,46 @@ function render() {
   }
 }
 let activePanel: AbortController | undefined;
+function updateHead(view: Page) {
+  const next = document.createElement("template");
+  next.innerHTML = metadata(view, lang);
+  document.head
+    .querySelectorAll(
+      'title,link[rel=canonical],link[hreflang],meta[name=description],meta[name=robots],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]',
+    )
+    .forEach((node) => node.remove());
+  document.head.append(next.content);
+}
+
+let previous: Page = "home";
 function route() {
   activePanel?.abort();
-  const view = location.hash.slice(1) as Section;
-  if (!Object.hasOwn(sections, view)) {
-    if (dialog.open) dialog.close();
+  const hash = location.hash.slice(1);
+  const legacy =
+    pages.find((page) => page === hash) ??
+    (hash === "about" ? "profil" : hash === "projects" ? "home" : undefined);
+  if (legacy) history.replaceState(null, "", urlFor(legacy, lang) + location.search);
+  const view = pageAt(location.pathname, lang) ?? "home";
+  if (
+    legacy ||
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href !==
+      origin + urlFor(view, lang)
+  )
+    updateHead(view);
+  if (view === "home") {
+    if (dialog.open) {
+      dialog.close();
+      if (document.activeElement === document.body) {
+        site
+          .querySelector<HTMLElement>(
+            `[data-view="${previous === "defi" ? "kategora" : previous}"]`,
+          )
+          ?.focus();
+      }
+    }
     return;
   }
+  previous = view;
   const [title, content] = panel(view, t, lang);
   dialog.className = "panel-" + view;
   dialog.innerHTML = `<section><div class="bar"><h2 id="heading">${title}</h2><button data-close autofocus aria-label="${t("Fermer", "Close")}">${icon(X)}</button></div><div class="details">${content}</div></section>`;
@@ -181,7 +150,7 @@ function route() {
 function close() {
   if (history.state?.panel) history.back();
   else {
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(null, "", urlFor("home", lang));
     route();
   }
 }
@@ -202,10 +171,17 @@ let first = true;
 document.addEventListener("click", (e) => {
   const el = (e.target as Element).closest<HTMLElement>("button,a");
   if (!el) return;
+  if (e.defaultPrevented || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.button !== 0)
+    return;
   const data = el.dataset;
+  if (el.matches(".monogram") && e.detail === 0) {
+    signature();
+    openPanel("defi");
+    return;
+  }
   if ("sound" in data) {
     sound.on = !sound.on;
-    localStorage.setItem("sound", sound.on ? "on" : "off");
+    remember("sound", sound.on ? "on" : "off");
     const label = sound.on ? t("Couper le son", "Mute") : t("Activer le son", "Enable sound");
     for (const control of document.querySelectorAll<HTMLElement>("[data-sound]")) {
       control.title = label;
@@ -222,28 +198,34 @@ document.addEventListener("click", (e) => {
   first = false;
   if (data.theme) {
     root.dataset.theme = data.theme;
-    localStorage.setItem("theme", data.theme);
+    remember("theme", data.theme);
     applyTheme();
   }
-  if (data.lang) {
-    lang = data.lang;
-    localStorage.setItem("lang", lang);
-    render();
-    if (e.detail === 0) site.querySelector<HTMLElement>('[data-lang="' + lang + '"]')?.focus();
-  }
   if ("close" in data) close();
-  if (data.view) openPanel(data.view);
+  const target = pages.find((page) => page === data.view);
+  if (target && target !== "home") {
+    e.preventDefault();
+    openPanel(target);
+  }
 });
-function openPanel(view: string) {
-  if (dialog.open) history.replaceState({ panel: history.state?.panel }, "", "#" + view);
-  else history.pushState({ panel: true }, "", "#" + view);
+function openPanel(view: Section) {
+  const url = urlFor(view, lang);
+  if (dialog.open) history.replaceState(history.state, "", url);
+  else history.pushState({ panel: true }, "", url);
   route();
 }
 let combo = "",
   presses = 0,
   lastPress = 0;
 document.addEventListener("keydown", (e) => {
-  if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (
+    dialog.open ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    (document.activeElement !== document.body && !document.activeElement?.matches(".monogram"))
+  )
+    return;
   combo = (combo + e.key.toLowerCase()).slice(-8);
   if (combo === "kategora") {
     signature();
@@ -252,7 +234,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 site.addEventListener("pointerdown", (e) => {
-  if (!(e.target as Element).closest(".wordmark")) return;
+  if (!(e.target as Element).closest(".monogram")) return;
   presses = Date.now() - lastPress < 650 ? presses + 1 : 1;
   lastPress = Date.now();
   if (presses === 3) {
@@ -266,7 +248,7 @@ site.addEventListener("pointermove", (e) => {
   root.style.setProperty("--mx", e.clientX + "px");
   root.style.setProperty("--my", e.clientY + "px");
 });
-window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 system.onchange = applyTheme;
 reduced.onchange = render;
 render();
@@ -275,7 +257,7 @@ setInterval(refreshTime, 30000);
 if (!reduced.matches && !dialog.open) {
   animate(
     ".wordmark, .tools, .grid > *",
-    { opacity: [0, 1], y: [16, 0], scale: [0.985, 1] },
+    { opacity: [0.86, 1], y: [12, 0], scale: [0.985, 1] },
     { duration: 0.52, delay: stagger(0.047), ease: [0.22, 0.85, 0.23, 1] },
   );
 }

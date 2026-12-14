@@ -1,4 +1,4 @@
-import type { Translator } from "./panels";
+import type { Translator } from "./pages";
 
 type Turnstile = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string;

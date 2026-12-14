@@ -217,7 +217,7 @@ export function mountObjects() {
   const contexts: Array<() => void> = [];
   for (const vase of [false, true]) {
     const holder = document.querySelector<HTMLElement>(vase ? ".vase" : ".key")!;
-    const card = holder.closest("button")!;
+    const card = holder.closest<HTMLElement>(".card")!;
     const renderer = new WebGLRenderer({
       alpha: true,
       antialias: true,
@@ -260,6 +260,7 @@ export function mountObjects() {
     size();
     cancelAnimationFrame(frame);
     draw();
+    canvas.setAttribute("aria-hidden", "true");
     holder.append(canvas);
     const move = (e: PointerEvent) => {
       const b = card.getBoundingClientRect();

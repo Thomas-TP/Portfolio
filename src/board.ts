@@ -11,7 +11,7 @@ import {
   Play,
 } from "lucide";
 import { sound } from "./sound";
-import type { Translator } from "./panels";
+import type { Translator } from "./pages";
 
 export function board(t: Translator) {
   const effects = [

@@ -15,6 +15,14 @@ bun run dev
 
 Le site utilise TypeScript, Vite, Motion et Three.js. Le CV se charge à l’ouverture de la fiche. Le rendu 3D utilise une image de remplacement quand WebGL est indisponible.
 
+## Pages et référencement
+
+Le français est servi à la racine et l’anglais sous `/en/`. Les cartes sont des liens. Le navigateur ouvre les fiches en dialogue et accepte les anciens liens comme `/#parcours`. Sans JavaScript, une page de lecture donne accès au contenu, au CV et au contact par e-mail.
+
+Les chemins et descriptions se trouvent dans `src/pages.ts`. Les textes des projets et du parcours sont partagés dans `src/stories.ts`. La compilation génère le HTML des deux langues, les données structurées, les liens entre traductions, `robots.txt` et `sitemap.xml`. Les deux variantes du mini-jeu restent hors index.
+
+Pour mettre à jour le CV, garder ensemble les versions HTML de `src/resume/` et les PDF `public/cv-fr.pdf` et `public/cv-en.pdf`. Ces PDF sont également ceux du site de liens. À la fin du stage, revoir les textes de présentation et les CV dans les deux langues.
+
 ## Image de partage
 
 Après `bun install`, ouvrir [design/social.html](design/social.html) dans un navigateur. Attendre le chargement des polices et capturer l’élément `main` à l’échelle 1 en PNG (1 200 × 630 px). Enregistrer le résultat dans [public/og-portfolio.png](public/og-portfolio.png). Les balises Open Graph et X se trouvent dans `index.html`.
