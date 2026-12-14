@@ -11,14 +11,21 @@ import { icon } from "./icons";
 import { metadata } from "./metadata";
 import { origin, pageAt, pages, translate, urlFor, type Section, type Page } from "./pages";
 import "./resume/resume.css";
+import {
+  changeLanguage,
+  changeTheme,
+  foldCard,
+  openCard,
+  reduced,
+  stopTransition,
+} from "./transitions";
 
 const site = document.querySelector("main")!,
   dialog = document.querySelector("dialog")!;
 const root = document.documentElement;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
-  system = matchMedia("(prefers-color-scheme: dark)");
-const lang = root.lang === "en" ? "en" : "fr";
-const t = translate(lang);
+const system = matchMedia("(prefers-color-scheme: dark)");
+let lang: "fr" | "en" = root.lang === "en" ? "en" : "fr";
+let t = translate(lang);
 const clock = new Intl.DateTimeFormat("fr-CH", {
   hour: "2-digit",
   minute: "2-digit",
@@ -94,9 +101,48 @@ function updateHead(view: Page) {
   document.head.append(next.content);
 }
 
+function localize(next: "fr" | "en") {
+  if (lang === next) return;
+  lang = next;
+  root.lang = lang;
+  t = translate(lang);
+  // Update the translated pieces without replacing the controls or either WebGL canvas.
+  const template = document.createElement("template");
+  template.innerHTML = home(lang, root.dataset.theme, sound.on);
+  const localized = template.content;
+  for (const selector of [
+    ".credit",
+    ".job",
+    ".bio",
+    ".journey .title",
+    ".actions a:first-child span",
+    ".subtitle",
+  ]) {
+    const targets = site.querySelectorAll(selector);
+    localized.querySelectorAll(selector).forEach((replacement, i) => {
+      targets[i].replaceChildren(...replacement.childNodes);
+    });
+  }
+  const controls = "[data-view], [data-theme], [data-sound], [data-lang], .monogram, .credit, nav";
+  const targets = site.querySelectorAll(controls);
+  localized.querySelectorAll(controls).forEach((replacement, i) => {
+    for (const attr of ["href", "title", "aria-label", "aria-current"]) {
+      const value = replacement.getAttribute(attr);
+      if (value === null) targets[i].removeAttribute(attr);
+      else targets[i].setAttribute(attr, value);
+    }
+  });
+  refreshTime();
+}
 let previous: Page = "home";
+let closing = false;
 function route() {
   activePanel?.abort();
+  closing = false;
+  dialog.getAnimations().forEach((a) => a.cancel());
+  dialog.classList.remove("folding", "sent");
+  dialog.setAttribute("aria-labelledby", "heading");
+  localize(location.pathname.startsWith("/en/") ? "en" : "fr");
   const hash = location.hash.slice(1);
   const legacy =
     pages.find((page) => page === hash) ??
@@ -122,6 +168,7 @@ function route() {
     }
     return;
   }
+  const source = dialog.open ? null : site.querySelector('[data-view="' + view + '"]');
   previous = view;
   const [title, content] = panel(view, t, lang);
   dialog.className = "panel-" + view;
@@ -129,25 +176,20 @@ function route() {
   if (!dialog.open) dialog.showModal();
   else dialog.querySelector<HTMLElement>("[data-close]")?.focus();
   dialog.scrollTop = 0;
-  if (!reduced.matches) {
-    const from = site.querySelector('[data-view="' + view + '"]')?.getBoundingClientRect();
-    const dx = from ? (from.left + from.width / 2 - innerWidth / 2) * 0.24 : 0;
-    const dy = from ? (from.top + from.height / 2 - innerHeight / 2) * 0.24 : 16;
-    animate(
-      dialog,
-      { opacity: [0, 1], scale: [0.89, 1], x: [dx, 0], y: [dy, 0] },
-      { duration: 0.38, ease: [0.19, 0.91, 0.28, 1] },
-    );
-    animate(
-      ".details > *",
-      { opacity: [0, 1], y: [9, 0] },
-      { delay: stagger(0.028, { startDelay: 0.07 }), duration: 0.28 },
-    );
-  }
   activePanel = new AbortController();
-  initPanel(dialog, view, t, lang, activePanel.signal);
+  openCard(dialog, source, activePanel.signal);
+  initPanel(dialog, view, t, lang, activePanel.signal, close);
 }
-function close() {
+async function close() {
+  if (!dialog.open || closing) return;
+  closing = true;
+  const current = activePanel;
+  const source = site.querySelector(
+    '[data-view="' + (previous === "defi" ? "kategora" : previous) + '"]',
+  );
+  dialog.getAnimations().forEach((a) => a.cancel());
+  await foldCard(dialog, source);
+  if (!closing || current !== activePanel || !dialog.open) return;
   if (history.state?.panel) history.back();
   else {
     history.replaceState(null, "", urlFor("home", lang));
@@ -197,9 +239,21 @@ document.addEventListener("click", (e) => {
   }
   first = false;
   if (data.theme) {
-    root.dataset.theme = data.theme;
-    remember("theme", data.theme);
-    applyTheme();
+    const mode = data.theme;
+    if (mode === (root.dataset.theme ?? "auto")) return;
+    changeTheme(el, mode === "dark" || (mode === "auto" && system.matches), () => {
+      root.dataset.theme = mode;
+      remember("theme", mode);
+      applyTheme();
+    });
+  }
+  if (data.lang === "fr" || data.lang === "en") {
+    e.preventDefault();
+    const next = data.lang;
+    if (next === lang) return;
+    history.pushState(null, "", urlFor("home", next) + location.search);
+    changeLanguage(next === "en" ? 1 : -1, () => route());
+    return;
   }
   if ("close" in data) close();
   const target = pages.find((page) => page === data.view);
@@ -209,7 +263,8 @@ document.addEventListener("click", (e) => {
   }
 });
 function openPanel(view: Section) {
-  const url = urlFor(view, lang);
+  stopTransition();
+  const url = urlFor(view, location.pathname.startsWith("/en/") ? "en" : "fr");
   if (dialog.open) history.replaceState(history.state, "", url);
   else history.pushState({ panel: true }, "", url);
   route();
@@ -248,7 +303,10 @@ site.addEventListener("pointermove", (e) => {
   root.style.setProperty("--mx", e.clientX + "px");
   root.style.setProperty("--my", e.clientY + "px");
 });
-window.addEventListener("popstate", route);
+window.addEventListener("popstate", () => {
+  stopTransition();
+  route();
+});
 system.onchange = applyTheme;
 reduced.onchange = render;
 render();

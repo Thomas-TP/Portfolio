@@ -1,10 +1,12 @@
 import type { RateLimit, SendEmail } from "@cloudflare/workers-types";
-import { composeMail, type ContactMessage } from "./mail";
+import { composeMail, composeReceipt, type ContactMessage } from "./mail";
 
 export type ContactEnv = {
   CONTACT_TURNSTILE_SECRET: string;
   CONTACT_LIMIT: RateLimit;
   CONTACT_MAIL: SendEmail;
+  RECEIPTS: SendEmail;
+  RECEIPT_LIMIT: RateLimit;
 };
 
 const maxBytes = 16384;
@@ -57,7 +59,26 @@ async function readBody(request: Request) {
   );
 }
 
-export async function contact(request: Request, env: ContactEnv, verify = fetch) {
+async function acknowledge(env: ContactEnv, { email, lang }: ContactMessage) {
+  try {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(email.toLowerCase()),
+    );
+    const key = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    if ((await env.RECEIPT_LIMIT.limit({ key })).success)
+      await env.RECEIPTS.send(composeReceipt({ email, lang }));
+  } catch {
+    // A failed receipt must never cause the visitor to send the original twice.
+    console.error("Contact receipt failed");
+  }
+}
+export async function contact(
+  request: Request,
+  env: ContactEnv,
+  verify = fetch,
+  ctx?: Pick<import("@cloudflare/workers-types").ExecutionContext, "waitUntil">,
+) {
   const url = new URL(request.url);
   if (request.method !== "POST") return reject(405);
   if (
@@ -109,6 +130,9 @@ export async function contact(request: Request, env: ContactEnv, verify = fetch)
     stage = "send";
     const { messageId } = await env.CONTACT_MAIL.send(composeMail(data));
     if (!messageId) return reject(502);
+    const receipt = acknowledge(env, data);
+    if (ctx) ctx.waitUntil(receipt);
+    else await receipt;
     return Response.json({ success: true }, { headers });
   } catch {
     // Never log the submitted message, address or Turnstile response.

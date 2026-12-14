@@ -16,6 +16,8 @@ export default defineConfig({
         allowedSenderAddresses: [sender],
         allowedDestinationAddresses: [email],
       }),
+      RECEIPTS: bindings.sendEmail({ allowedSenderAddresses: [sender] }),
+      RECEIPT_LIMIT: bindings.rateLimit({ namespace: "670215", simple: { limit: 1, period: 60 } }),
       CONTACT_LIMIT: bindings.rateLimit({ namespace: "670214", simple: { limit: 5, period: 60 } }),
       ASSETS: bindings.assets(),
       CV: bindings.r2({ name: "thomastp-portfolio-cv" }),

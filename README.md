@@ -53,7 +53,7 @@ La silhouette du Léman a été simplifiée et stylisée à partir de [GEO_LAC_L
 
 - Le Worker transmet les mots du mini-jeu au dictionnaire de [Kategora](https://kategor.app/fr/).
 - Le formulaire envoie les messages à `POST /api/contact` sur le même domaine. Le Worker limite les tentatives, valide le formulaire et vérifie le jeton Turnstile, le domaine et l’action `portfolio_contact` avant tout envoi.
-- La liaison `CONTACT_MAIL` utilise Cloudflare Email Sending sur `portfolio.thomastp.ch`. L’expéditeur et le destinataire sont fixes. L’adresse du visiteur sert de `Reply-To`. Le modèle HTML et sa version texte sont dans `worker/mail.ts`.
+- La liaison `CONTACT_MAIL` utilise Cloudflare Email Sending sur `portfolio.thomastp.ch`. L’expéditeur et le destinataire sont fixes. L’adresse du visiteur sert de `Reply-To`. Après acceptation, le Worker envoie au visiteur un accusé de réception en français ou en anglais via `RECEIPTS`. Le contenu est fixe, sans reprise des champs libres. `RECEIPT_LIMIT` limite les confirmations à une par minute par adresse. Les modèles HTML et texte sont dans `worker/mail.ts`.
 - La clé publique du widget est dans `src/contact.ts`. Le secret `CONTACT_TURNSTILE_SECRET` reste dans Cloudflare. Les tests utilisent des services simulés et n’envoient aucun message.
 - En local, la fiche de contact renvoie vers le formulaire hébergé sur le domaine autorisé.
 

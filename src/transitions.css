@@ -1,0 +1,240 @@
+/* Daylight spreads out from the selected control. The outgoing image stays still. */
+html[data-motion]::view-transition {
+  pointer-events: none;
+}
+html[data-motion]::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+html[data-motion]::view-transition-old(root),
+html[data-motion]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-motion="theme"]::view-transition-new(root) {
+  animation: theme-reveal 670ms cubic-bezier(0.25, 0.74, 0.23, 1) both;
+}
+html[data-motion="theme"] .seg button {
+  transition: none;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-origin));
+  }
+  to {
+    clip-path: circle(var(--reveal-radius) at var(--reveal-origin));
+  }
+}
+
+/* Only the words roll over. The portrait, 3D scenes and controls stay in place. */
+html[data-motion="language"] {
+  & .job {
+    display: block;
+    view-transition-name: job;
+  }
+  & .bio {
+    view-transition-name: bio;
+  }
+  & .credit {
+    view-transition-name: credit;
+  }
+  & .kategora .subtitle {
+    view-transition-name: game;
+  }
+  & .swiss .subtitle {
+    view-transition-name: design;
+  }
+  & .tom .subtitle {
+    view-transition-name: sound;
+  }
+  & .journey .title {
+    view-transition-name: journey;
+  }
+  & .journey .subtitle {
+    view-transition-name: placement;
+  }
+  & .actions a:first-child span {
+    view-transition-name: cv;
+    display: inline-block;
+  }
+}
+html[data-motion="language"]::view-transition-group(*) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.23, 0.8, 0.22, 1);
+}
+html[data-motion="language"]::view-transition-image-pair(*) {
+  overflow: clip;
+}
+html[data-motion="language"]::view-transition-old(*) {
+  animation: word-out 260ms cubic-bezier(0.52, 0.04, 0.35, 1) both;
+}
+html[data-motion="language"]::view-transition-new(*) {
+  animation: word-in 350ms cubic-bezier(0.2, 0.85, 0.21, 1) 65ms both;
+}
+html[data-motion="language"]::view-transition-old(root) {
+  opacity: 0;
+  animation: none;
+}
+html[data-motion="language"]::view-transition-new(root) {
+  animation: none;
+}
+html[data-motion="language"]::view-transition-image-pair(bio),
+html[data-motion="language"]::view-transition-image-pair(game) {
+  --lag: 40ms;
+}
+html[data-motion="language"]::view-transition-image-pair(design),
+html[data-motion="language"]::view-transition-image-pair(sound) {
+  --lag: 75ms;
+}
+html[data-motion="language"]::view-transition-image-pair(journey),
+html[data-motion="language"]::view-transition-image-pair(placement),
+html[data-motion="language"]::view-transition-image-pair(cv) {
+  --lag: 110ms;
+}
+html[data-motion="language"]::view-transition-old(*) {
+  animation-delay: var(--lag, 0ms);
+}
+html[data-motion="language"]::view-transition-new(*) {
+  animation-delay: calc(65ms + var(--lag, 0ms));
+}
+@keyframes word-out {
+  to {
+    transform: translateY(calc(-105% * var(--direction)));
+    opacity: 0;
+  }
+}
+@keyframes word-in {
+  from {
+    transform: translateY(calc(105% * var(--direction)));
+    opacity: 0;
+  }
+}
+
+/* A single indicator travels between languages. */
+.tools .seg:first-child {
+  position: relative;
+  isolation: isolate;
+}
+.tools .seg:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--inset, 4px) auto var(--inset, 4px) var(--inset, 4px);
+  width: calc(50% - var(--inset, 4px));
+  border-radius: 100px;
+  background: var(--yellow);
+  transition: translate 0.38s var(--ease);
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 619px) {
+  .tools .seg:first-child {
+    --inset: 3px;
+  }
+}
+.tools .seg:first-child:has([data-lang="en"][aria-current])::before {
+  translate: 100% 0;
+}
+.tools .seg a[aria-current] {
+  background: transparent;
+}
+dialog.folding::backdrop {
+  animation: backdrop-away 0.28s ease both;
+}
+@keyframes backdrop-away {
+  to {
+    opacity: 0;
+  }
+}
+dialog.panel-contact.sent {
+  overflow: hidden;
+}
+.sent-card {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--yellow);
+  color: #111113;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 25px;
+}
+.sent-card h2 {
+  outline: 0;
+  word-spacing: 0.035em;
+  font:
+    740 clamp(30px, 6vw, 49px)/1.04 Tight,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.sent-card p {
+  margin-top: 12px;
+  font-size: clamp(15px, 2vw, 18px);
+}
+.sent-card svg {
+  display: block;
+  width: clamp(62px, 14vh, 96px);
+  height: auto;
+  margin: 0 auto 24px;
+  fill: #111113;
+}
+.sent-card path {
+  stroke: var(--yellow);
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sent-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 28px;
+  color: #111113;
+  border-radius: 50%;
+  background: #0001;
+}
+.sent-close:hover {
+  background: #0002;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sent-card svg {
+    animation: seal 0.54s cubic-bezier(0.16, 0.98, 0.35, 1.24) 0.19s both;
+  }
+  .sent-card path {
+    stroke-dasharray: 1;
+    animation: tick 0.34s ease-out 0.46s both;
+  }
+  .sent-card h2,
+  .sent-card p {
+    animation: thanks 0.45s var(--ease) 0.33s both;
+  }
+  .sent-card p {
+    animation-delay: 0.42s;
+  }
+}
+@keyframes seal {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-16deg);
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes thanks {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools .seg:first-child::before {
+    transition: none;
+  }
+}

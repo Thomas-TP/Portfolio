@@ -69,7 +69,7 @@ export function home(lang: Language, mode = "auto", soundOn = true) {
  <a class="card tom" data-view="tomboard" href="${urlFor("tomboard", lang)}">${arrow}<span class="title">TomBoard</span><span class="subtitle">${t("Soundboard pour Windows", "Soundboard for Windows")}</span>
  <span class="wave" aria-hidden="true">${bars.map((v, i) => `<i style="--h:${v}%;--i:${i}"></i>`).join("")}</span></a>
  <a class="card journey" data-view="parcours" href="${urlFor("parcours", lang)}">${arrow}<span class="title">${t("Parcours", "Journey")}</span><span class="subtitle"><b></b><span class="status">${t("Stage IT · CMS Suisse", "IT intern · CMS")}</span></span></a>
- <div class="actions"><a data-view="cv" href="${urlFor("cv", lang)}">${icon(FileText)}${t("Mon CV", "My CV")}</a><a data-view="contact" href="${urlFor("contact", lang)}">${icon(Mail)}Contact</a></div>
+ <div class="actions"><a data-view="cv" href="${urlFor("cv", lang)}">${icon(FileText)}<span>${t("Mon CV", "My CV")}</span></a><a data-view="contact" href="${urlFor("contact", lang)}">${icon(Mail)}Contact</a></div>
  <nav aria-label="${t("Réseaux", "Social links")}">${brands.map(([name, url, brand]) => `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}"><svg viewBox="0 0 ${brand.icon[0]} ${brand.icon[1]}" fill="currentColor"><path d="${brand.icon[4]}"/></svg></a>`).join("")}</nav>
  </div>`;
 }

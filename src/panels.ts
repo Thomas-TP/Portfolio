@@ -117,6 +117,7 @@ export function initPanel(
   t: Translator,
   lang: Language,
   signal: AbortSignal,
+  onSent: () => void,
 ) {
   const form = dialog.querySelector("form");
   const status = dialog.querySelector<HTMLElement>("[role=status]")!;
@@ -141,7 +142,7 @@ export function initPanel(
         status.textContent = t("Copie indisponible", "Copy unavailable");
       }
     });
-    initContact(form, t, lang, signal);
+    initContact(form, t, lang, signal, onSent);
   }
   if (view === "cv") {
     const resume = dialog.querySelector<HTMLElement>(".resume")!;

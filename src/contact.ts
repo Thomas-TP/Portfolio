@@ -1,3 +1,4 @@
+import { sentCard } from "./transitions";
 import type { Translator } from "./pages";
 
 type Turnstile = {
@@ -33,6 +34,7 @@ export function initContact(
   t: Translator,
   lang: string,
   signal: AbortSignal,
+  onSent: () => void,
 ) {
   const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
   const status = form.querySelector<HTMLElement>("[data-feedback]")!;
@@ -121,6 +123,7 @@ export function initContact(
       status.textContent = t("Remplis tous les champs.", "Complete every field.");
       return;
     }
+    let sent = false;
     pending = true;
     update();
     status.textContent = "";
@@ -142,11 +145,7 @@ export function initContact(
         signal: AbortSignal.timeout(20000),
       });
       if (response.ok && (await response.json()).success === true) {
-        form.reset();
-        status.textContent = t(
-          "Merci, ton message a bien été envoyé.",
-          "Thanks, your message has been sent.",
-        );
+        sent = true;
       } else if (response.status === 400) {
         status.textContent = t(
           "Vérifie ton nom, ton adresse e-mail et ton message.",
@@ -167,8 +166,13 @@ export function initContact(
       );
     } finally {
       fields.forEach((f) => (f.readOnly = false));
-      pending = false;
-      if (!signal.aborted && id !== undefined) {
+      if (sent && !signal.aborted) {
+        form.reset();
+        if (id !== undefined) api?.remove(id);
+        id = undefined;
+        sentCard(form, t, signal, onSent);
+      } else if (!signal.aborted && id !== undefined) {
+        pending = false;
         show("checking");
         api?.reset(id);
       }

@@ -50,9 +50,13 @@ export async function check(request: Request, send = fetch) {
   }
 }
 export default {
-  async fetch(request: Request, env: Env & ContactEnv) {
+  async fetch(
+    request: Request,
+    env: Env & ContactEnv,
+    ctx: import("@cloudflare/workers-types").ExecutionContext,
+  ) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/api/contact") return contact(request, env);
+    if (pathname === "/api/contact") return contact(request, env, fetch, ctx);
     if (pathname === "/api/check") return check(request);
     try {
       return await documents(request, env);

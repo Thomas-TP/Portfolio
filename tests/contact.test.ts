@@ -23,12 +23,24 @@ const request = (values: Record<string, unknown> = {}, domain = "thomastp.ch") =
   });
 function fixture(checked = {}, limit = true) {
   const sent: EmailMessageBuilder[] = [];
+  const receipts: EmailMessageBuilder[] = [];
   let verified = 0;
   const env: ContactEnv = {
     CONTACT_TURNSTILE_SECRET: "test-only",
     CONTACT_LIMIT: {
       async limit() {
         return { success: limit };
+      },
+    },
+    RECEIPT_LIMIT: {
+      async limit() {
+        return { success: true };
+      },
+    },
+    RECEIPTS: {
+      async send(mail) {
+        receipts.push(mail as EmailMessageBuilder);
+        return { messageId: "receipt" };
       },
     },
     CONTACT_MAIL: {
@@ -52,6 +64,7 @@ function fixture(checked = {}, limit = true) {
   }) as typeof fetch;
   return {
     sent,
+    receipts,
     env,
     verified: () => verified,
     submit: (req: Request) => contact(req, env, verify),
@@ -63,6 +76,11 @@ test("Envoie au propriétaire avec réponse directe au visiteur, sans inclure le
   expect(result.status).toBe(200);
   expect(await result.json()).toEqual({ success: true });
   expect(f.sent).toHaveLength(1);
+  expect(f.receipts).toHaveLength(1);
+  expect(f.receipts[0]).toMatchObject({ to: sample.email, replyTo: inbox });
+  expect(f.receipts[0].html).toContain("Message reçu");
+  expect(JSON.stringify(f.receipts)).not.toContain("Kategora");
+  expect(JSON.stringify(f.receipts)).not.toContain(sample.name);
   const mail = f.sent[0];
   expect(mail.to).toBe(inbox);
   expect(mail.replyTo).toBe(sample.email);
@@ -87,6 +105,7 @@ test("Accepte le formulaire anglais sur www", async () => {
   const f = fixture({ hostname: "www.thomastp.ch" });
   expect((await f.submit(request({ lang: "en" }, "www.thomastp.ch"))).status).toBe(200);
   expect(f.sent[0].html).toContain("Anglais");
+  expect(f.receipts[0].html).toContain("Message received");
 });
 test("Refuse champs invalides et requêtes trop longues avant envoi", async () => {
   const f = fixture();
@@ -103,6 +122,7 @@ test("Refuse champs invalides et requêtes trop longues avant envoi", async () =
   expect((await f.submit(request({ message: "a".repeat(20000) }))).status).toBe(413);
   expect(f.verified()).toBe(0);
   expect(f.sent).toHaveLength(0);
+  expect(f.receipts).toHaveLength(0);
 });
 test("Ne transmet rien si la vérification du formulaire échoue", async () => {
   for (const check of [{ success: false }, { hostname: "example.org" }, { action: "other" }]) {
@@ -118,4 +138,12 @@ test("Respecte la limite et attend la confirmation du service d’envoi", async 
   const f = fixture();
   f.env.CONTACT_MAIL.send = async () => ({ messageId: "" });
   expect((await f.submit(request())).status).toBe(502);
+  expect(f.receipts).toHaveLength(0);
+});
+test("La limite des confirmations ne bloque pas le message principal", async () => {
+  const f = fixture();
+  f.env.RECEIPT_LIMIT.limit = async () => ({ success: false });
+  expect((await f.submit(request())).status).toBe(200);
+  expect(f.sent).toHaveLength(1);
+  expect(f.receipts).toHaveLength(0);
 });
