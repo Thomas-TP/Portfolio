@@ -1,3 +1,4 @@
+import { clientCareer, snapshot } from "./career.ts";
 export const languages = ["fr", "en"] as const;
 export type Language = (typeof languages)[number];
 export type Translator = (fr: string, en: string) => string;
@@ -32,7 +33,8 @@ export function pageAt(path: string, lang: Language) {
   return pages.find((page) => urlFor(page, lang) === path);
 }
 
-export function copyFor(page: Page, lang: Language) {
+export function copyFor(page: Page, lang: Language, c = clientCareer()) {
+  const info = snapshot(lang, c);
   const t = translate(lang);
   const [title, description] = {
     home: [
@@ -114,5 +116,25 @@ export function copyFor(page: Page, lang: Language) {
       t("Trouve trois mots en une minute.", "Find three words in one minute."),
     ],
   }[page];
+  if (page === "home" || page === "parcours" || page === "cv") {
+    const label =
+      page === "home"
+        ? t("Thomas Prud’homme — Informatique à Genève", "Thomas Prud’homme — IT in Geneva")
+        : page === "parcours"
+          ? t(
+              "Formation et expérience IT | Thomas Prud’homme",
+              "IT training and experience | Thomas Prud’homme",
+            )
+          : title;
+    return {
+      title: label,
+      description:
+        (page === "home"
+          ? ""
+          : page === "cv"
+            ? t("Mon CV. ", "My CV. ")
+            : t("Mon parcours. ", "My journey. ")) + info.summary,
+    };
+  }
   return { title, description };
 }

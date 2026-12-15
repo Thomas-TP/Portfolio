@@ -1,3 +1,4 @@
+import { clientCareer, snapshot } from "./career";
 import { profileAt } from "./profile";
 import "./style.css";
 import "./cards.css";
@@ -11,6 +12,7 @@ import { icon } from "./icons";
 import { metadata } from "./metadata";
 import { origin, pageAt, pages, translate, urlFor, type Section, type Page } from "./pages";
 import "./resume/resume.css";
+import "./discovery.css";
 import {
   changeLanguage,
   changeTheme,
@@ -33,12 +35,19 @@ const clock = new Intl.DateTimeFormat("fr-CH", {
 });
 function refreshTime() {
   const today = new Date();
-  const { age, intern } = profileAt(today);
+  const { age } = profileAt(today);
   site.querySelector("time")!.textContent = clock.format(today);
   site.querySelector(".age")!.textContent = age + t(" ans", " yrs");
-  site.querySelector(".status")!.textContent = intern
-    ? t("Stage IT · CMS Suisse", "IT intern · CMS")
-    : t("Ouvert aux opportunités", "Open to opportunities");
+  const info = snapshot(lang, clientCareer(), today);
+  for (const [selector, text] of [
+    [".status", info.status],
+    [".job", info.title],
+    [".availability span", info.availability],
+  ]) {
+    const target = site.querySelector(selector)!;
+    if (target.textContent !== text) target.textContent = text;
+    if (selector === ".status") target.setAttribute("title", text);
+  }
 }
 let webgl: boolean | undefined;
 function canRender3D() {
@@ -168,7 +177,9 @@ function route() {
     }
     return;
   }
-  const source = dialog.open ? null : site.querySelector('[data-view="' + view + '"]');
+  const source = dialog.open
+    ? null
+    : site.querySelector(':not(.availability)[data-view="' + view + '"]');
   previous = view;
   const [title, content] = panel(view, t, lang);
   dialog.className = "panel-" + view;
@@ -185,7 +196,7 @@ async function close() {
   closing = true;
   const current = activePanel;
   const source = site.querySelector(
-    '[data-view="' + (previous === "defi" ? "kategora" : previous) + '"]',
+    ':not(.availability)[data-view="' + (previous === "defi" ? "kategora" : previous) + '"]',
   );
   dialog.getAnimations().forEach((a) => a.cancel());
   await foldCard(dialog, source);
@@ -262,6 +273,14 @@ document.addEventListener("click", (e) => {
   if (target && target !== "home") {
     e.preventDefault();
     openPanel(target);
+    if (el.matches(".availability, .opportunity")) {
+      const copy = dialog.querySelector(".details > p");
+      if (copy)
+        copy.textContent = t(
+          "Tu proposes un stage ou une opportunité dans l’Arc lémanique ? Parlons-en.",
+          "Offering an internship or an opportunity in the Lake Geneva region? Let’s talk.",
+        );
+    }
   }
 });
 function openPanel(view: Section) {

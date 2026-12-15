@@ -1,0 +1,161 @@
+.profile-editor {
+  background: var(--paper);
+  padding: 0 clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  margin: 0 0 30px;
+}
+.profile-editor summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 0;
+  font: 660 24px Tight;
+  letter-spacing: -0.03em;
+}
+.profile-editor summary:after {
+  content: "+";
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--tile);
+  width: 36px;
+  text-align: center;
+  line-height: 36px;
+}
+.profile-editor[open] summary:after {
+  content: "−";
+  color: #111;
+  background: var(--sun);
+}
+.profile-editor .summary-card {
+  background: var(--sun);
+  color: #111;
+  padding: 22px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.summary-card strong {
+  font: 700 clamp(22px, 4vw, 34px) Tight;
+  letter-spacing: -0.04em;
+}
+.summary-card span {
+  display: inline-block;
+  font-size: 14px;
+  border-radius: 30px;
+  padding: 4px 10px;
+  background: #111;
+  color: white;
+  margin-top: 10px;
+}
+.profile-editor fieldset {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  padding: 0;
+  margin: 25px 0;
+  min-width: 0;
+}
+.profile-editor legend {
+  font-size: 19px;
+  font-weight: 650;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.profile-editor label {
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  min-width: 0;
+}
+.profile-editor label:has(input[name="tools"]),
+.profile-editor label:has(input[name="school"]) {
+  grid-column: 1/-1;
+}
+.profile-editor :is(input, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  background: var(--tile);
+  border-radius: 12px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px;
+  font: 480 16px/1.46 Inter;
+  resize: vertical;
+}
+.profile-editor form > p,
+.profile-editor > [role="status"] {
+  font-size: 14px;
+  color: var(--muted);
+}
+.profile-editor footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.profile-editor > [role="status"]:not(:empty) {
+  padding-bottom: 20px;
+}
+.finance-controls {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.finance-controls select {
+  background: var(--tile);
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font: inherit;
+  color: inherit;
+  margin-top: 6px;
+}
+.equities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 6px;
+}
+.equities label {
+  background: var(--tile);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.equities input[type="checkbox"] {
+  width: 21px;
+  min-width: 21px;
+  accent-color: var(--sun);
+  height: 21px;
+}
+.equities b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.equities small {
+  display: block;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.finance-controls footer {
+  margin-top: 0;
+}
+@media (max-width: 620px) {
+  .profile-editor fieldset {
+    grid-template-columns: 1fr;
+  }
+  .profile-editor footer > * {
+    flex: 1 1 100%;
+  }
+}

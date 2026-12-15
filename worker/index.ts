@@ -1,5 +1,8 @@
 import { contact, type ContactEnv } from "./contact";
 import { documents, type Env } from "./documents";
+import { activity } from "./activity";
+import { market } from "./finance";
+import { renderProfile } from "./profile";
 const headers = { "Cache-Control": "no-store" };
 const fail = (status: number) => Response.json({ error: status }, { status, headers });
 
@@ -59,6 +62,12 @@ export default {
     if (pathname === "/api/contact") return contact(request, env, fetch, ctx);
     if (pathname === "/api/check") return check(request);
     try {
+      if (pathname === "/api/activity/markets") return await market(request, env.CV);
+      if (pathname.startsWith("/api/activity/")) return await activity(request, ctx);
+      if (pathname === "/cv/" || pathname === "/en/resume/")
+        return await renderProfile(request, env, documents(request, env));
+      if (pathname.endsWith("/") && !pathname.startsWith("/admin") && !pathname.startsWith("/api/"))
+        return await renderProfile(request, env);
       return await documents(request, env);
     } catch {
       return new Response("Service indisponible", { status: 503, headers });

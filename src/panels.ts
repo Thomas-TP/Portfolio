@@ -30,8 +30,8 @@ ${story(view, t, lang)}`,
 <div class="project">
 <div class="screens">
 <div class="phones">
-<button class="phone" popovertarget="review" aria-label="${t("Agrandir le vote sur les réponses", "Enlarge answer voting")}"><img src="/gallery/review-${lang}.webp" alt=""></button>
-<button class="phone" popovertarget="round" aria-label="${t("Agrandir le classement de la manche", "Enlarge round scores")}"><img src="/gallery/round-${lang}.webp" alt=""></button>
+<button class="phone" popovertarget="review" aria-label="${t("Agrandir le vote sur les réponses", "Enlarge answer voting")}"><img src="/gallery/review-${lang}.webp" alt="${t("Kategora · Vote sur les réponses des joueurs", "Kategora · Players voting on answers")}"></button>
+<button class="phone" popovertarget="round" aria-label="${t("Agrandir le classement de la manche", "Enlarge round scores")}"><img src="/gallery/round-${lang}.webp" alt="${t("Kategora · Classement de fin de manche", "Kategora · End-of-round leaderboard")}"></button>
 ${["review", "round"].map((id) => `<div class="enlarged" popover id="${id}"><button popovertarget="${id}" popovertargetaction="hide" aria-label="${t("Fermer la capture", "Close screenshot")}"><img src="/gallery/${id}-${lang}.webp" alt="${id === "review" ? t("Vote", "Voting") : t("Classement", "Rankings")}"><span>${t("Fermer", "Close")} ×</span></button></div>`).join("")}
 </div>
 <a class="btn" data-view="defi" href="${urlFor("defi", lang)}">${createElement(Play).outerHTML} ${t("Essayer le mini-jeu", "Try the mini-game")}</a></div>
@@ -121,18 +121,12 @@ export function initPanel(
 ) {
   const form = dialog.querySelector("form");
   const status = dialog.querySelector<HTMLElement>("[role=status]")!;
-  if (view === "profil") {
-    const stats = dialog.querySelector("#stats")!;
-    fetch("https://api.github.com/users/Thomas-TP", {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (typeof data?.public_repos === "number")
-          stats.textContent = data.public_repos + t(" dépôts publics", " public repositories");
+  if (view === "profil" || view === "kategora")
+    void import("./activity")
+      .then(({ activate }) => {
+        if (!signal.aborted) activate(dialog, view, t, lang, signal);
       })
       .catch(() => {});
-  }
   if (view === "contact" && form) {
     dialog.querySelector(".copy")!.addEventListener("click", async () => {
       try {

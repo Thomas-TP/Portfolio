@@ -69,6 +69,7 @@ function reading(page: Section, lang: Language) {
 
 export function renderPage(template: string, page: Page, lang: Language) {
   return template
+    .replace(/<noscript[\s\S]*?<\/noscript\s*>/, "")
     .replace('<html lang="fr"', `<html lang="${lang}"`)
     .replace(/<meta name="portfolio-head"\s*\/?>/, () => metadata(page, lang))
     .replace('<main id="site"></main>', () =>

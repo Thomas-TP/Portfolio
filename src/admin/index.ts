@@ -16,6 +16,8 @@ import { icon } from "../icons";
 import { isPDF, isSlot, slots, sizeLimit, type Slot, type Catalog, type Revision } from "../cv";
 import "../resume/resume.css";
 import "./studio.css";
+import { mountProfile } from "./profile";
+import { mountFinance } from "./finance";
 
 const main = document.querySelector("main")!;
 const dialog = document.querySelector("dialog")!;
@@ -92,7 +94,11 @@ function init() {
  <div class="grid">${panel("fr")}${panel("en")}</div>
  <p class="help">Dépose un fichier sur sa ligne ou clique sur <strong>+</strong> pour le choisir. PDF jusqu’à 8 Mo · HTML jusqu’à 2 Mo.</p>
  <section class="publish"><div class="signal">${icon(Check)}</div><div class="summary"><h2></h2><p></p></div><button class="primary" id="publish" disabled>${icon(CloudUpload)} Publier</button></section>
- <p id="notice" role="status" aria-live="polite"></p>`;
+ <p id="notice" role="status" aria-live="polite"></p>
+ <details class="profile-editor"><summary>Mon profil</summary><form></form><p role="status"></p></details>
+ <details class="profile-editor" id="finance"><summary>Marchés · Parqet</summary><div class="finance-controls"></div><p role="status"></p></details>`;
+  mountProfile(main.querySelector(".profile-editor")!, api);
+  mountFinance(main.querySelector("#finance")!, api);
   for (const slot of slots) {
     const input = document.getElementById(slot) as HTMLInputElement;
     const row = input.closest<HTMLElement>(".row")!;

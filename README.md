@@ -31,7 +31,14 @@ Depuis [l’administration](https://thomastp.ch/admin), choisir ou déposer un P
 - R2 conserve les versions dans un espace privé. Seul le catalogue détermine les documents actifs. La version initiale correspond aux fichiers de `src/resume/` et `public/cv-*.pdf` du déploiement.
 - Cloudflare Access couvre `/admin` et ses sous-chemins. Le Worker vérifie aussi le jeton signé, son audience et l’identité autorisée. Tout changement de compte doit être reporté dans la règle Access et dans `worker/documents.ts`.
 
-Les textes de présentation, les métadonnées et les disponibilités en dehors du CV se modifient séparément.
+## Profil et activités
+
+Dans `/admin/`, **Mon profil** publie la formation, l’expérience mise en avant et la disponibilité dans les deux langues. L’année de formation change en août, à l’heure suisse. Vider le mois de disponibilité masque l’indicateur. Les CV et le site de liens restent indépendants. R2 conserve le profil courant et refuse les mises à jour concurrentes d’une ancienne version.
+
+- Le Worker interroge les contributions visibles sur GitHub et les dépôts publics, avec un cache de 15 minutes. Les langages sont comptés par dépôt hors forks. Le seuil de téléchargements est celui de la fiche Google Play suisse, avec un cache de 24 heures.
+- Le récapitulatif Strava officiel se charge sur demande. Le scénario d’arrosage s’exécute uniquement dans le navigateur.
+- **Marchés · Parqet** utilise une intégration privée avec OAuth et PKCE, le droit `portfolio:read` et le retour `https://thomastp.ch/admin/parqet/callback`. Choisir le portefeuille, vérifier les actions retenues et publier après contrôle de l’aperçu. Les nouveaux titres doivent être cochés. **Masquer** suspend le partage. **Déconnecter** supprime la connexion enregistrée dans le compartiment R2 privé. La révocation complète se fait dans Parqet.
+- La variation représente le rapport entre les deux cours fournis par Parqet sur son intervalle `1d`, en CHF. Seuls les extrêmes positifs et négatifs disponibles sont affichés, avec les dates des cotations. L’ouverture du volet déclenche une actualisation au maximum toutes les cinq minutes. Aucune somme investie ni quantité ne figure dans la réponse publique.
 
 ## Image de partage
 

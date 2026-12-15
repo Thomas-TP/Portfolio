@@ -2,6 +2,8 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { R2Bucket } from "@cloudflare/workers-types";
 import { InputError, type Slot } from "../src/cv";
 import { change, readCatalog } from "./catalog";
+import { readProfile, writeProfile } from "./profile";
+import { financeAdmin } from "./finance";
 
 export type Env = { CV: R2Bucket; ASSETS: { fetch(request: Request): Promise<Response> } };
 declare const HTMLRewriter: typeof import("@cloudflare/workers-types").HTMLRewriter;
@@ -44,6 +46,8 @@ async function admin(request: Request, env: Env, path: string) {
   const error = (status: number, message: string) =>
     Response.json({ error: message }, { status, headers });
   if (!(await authorized(request))) return error(403, "Accès refusé.");
+  if (path === "/admin/api/parqet" || path === "/admin/parqet/callback")
+    return financeAdmin(request, env.CV);
   if (request.method === "GET") {
     if (path === "/admin" || path === "/admin/") {
       const page = await env.ASSETS.fetch(new Request(origin + "/admin/"));
@@ -57,6 +61,7 @@ async function admin(request: Request, env: Env, path: string) {
         },
       });
     }
+    if (path === "/admin/api/profile") return Response.json(await readProfile(env.CV), { headers });
     if (path === "/admin/api/catalog")
       return Response.json((await readCatalog(env.CV)).catalog, { headers });
     return error(404, "Introuvable.");
@@ -64,7 +69,7 @@ async function admin(request: Request, env: Env, path: string) {
   if (request.method !== "POST") return error(405, "Méthode non autorisée.");
   if (request.headers.get("Origin") !== origin || request.headers.get("X-CV-Action") !== "1")
     return error(403, "Origine refusée.");
-  const match = /^\/admin\/api\/(preview|restore|publish)$/.exec(path);
+  const match = /^\/admin\/api\/(preview|restore|publish|profile)$/.exec(path);
   if (!match) return error(404, "Introuvable.");
   const length = Number(request.headers.get("Content-Length"));
   if (!length || length > 21 * 1024 * 1024) return error(413, "Envoi trop volumineux ou vide.");
@@ -72,6 +77,17 @@ async function admin(request: Request, env: Env, path: string) {
     return error(415, "Envoi invalide.");
   const form = await request.formData().catch(() => null);
   if (!form) return error(400, "Envoi illisible.");
+  if (match[1] === "profile") {
+    if (length > 12000) return error(413, "Profil trop long.");
+    try {
+      const result = await writeProfile(env.CV, form);
+      return result
+        ? Response.json(result, { headers })
+        : error(409, "Une version plus récente existe. Recharge la page.");
+    } catch {
+      return error(400, "Publication impossible. Vérifie les informations du profil.");
+    }
+  }
   try {
     return Response.json(await change(env.CV, match[1], form), { headers });
   } catch (e) {

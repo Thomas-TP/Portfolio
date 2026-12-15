@@ -1,3 +1,4 @@
+import { clientCareer, snapshot, type Career } from "./career";
 import {
   copyFor,
   email,
@@ -11,8 +12,8 @@ import {
   type Page,
 } from "./pages";
 
-function structuredData(page: Page, lang: Language) {
-  const { title, description } = copyFor(page, lang);
+function structuredData(page: Page, lang: Language, c: Career) {
+  const { title, description } = copyFor(page, lang, c);
   const url = origin + urlFor(page, lang);
   const t = translate(lang);
   const site = {
@@ -22,6 +23,7 @@ function structuredData(page: Page, lang: Language) {
     name: "Thomas Prud’homme",
     inLanguage: ["fr", "en"],
   };
+  const info = snapshot(lang, c);
   const person = {
     "@type": "Person",
     "@id": origin + "/#thomas",
@@ -29,15 +31,23 @@ function structuredData(page: Page, lang: Language) {
     url: origin + "/",
     image: origin + "/thomas.jpg",
     sameAs: [github, linkedin],
-    jobTitle: t("Étudiant en informatique", "IT student"),
+    jobTitle: info.title + " · " + info.course,
+    knowsAbout: [
+      "Cloud computing",
+      "Azure",
+      "AWS",
+      "Linux",
+      "Home Assistant",
+      "DevOps",
+      t("Intelligence artificielle", "Artificial intelligence"),
+      t("Automatisation", "Automation"),
+    ],
     ...(page === "contact" ? { email } : {}),
-    ...(page === "parcours" || page === "profil" || page === "cv"
-      ? {
-          affiliation: {
-            "@type": "EducationalOrganization",
-            name: "Geneva Institute of Technology",
-          },
-        }
+    ...(info.active
+      ? { worksFor: { "@type": "Organization", name: info.employer, location: c.place } }
+      : {}),
+    ...(info.studying
+      ? { affiliation: { "@type": "EducationalOrganization", name: c.school } }
       : {}),
   };
   const author = { "@id": person["@id"] };
@@ -80,8 +90,8 @@ function structuredData(page: Page, lang: Language) {
   return { "@context": "https://schema.org", "@graph": [site, person, article] };
 }
 
-export function metadata(page: Page, lang: Language) {
-  const { title, description } = copyFor(page, lang);
+export function metadata(page: Page, lang: Language, c = clientCareer()) {
+  const { title, description } = copyFor(page, lang, c);
   const url = origin + urlFor(page, lang);
   const image = origin + "/og-portfolio.png?v=2";
   const alt = translate(lang)(
@@ -123,5 +133,5 @@ export function metadata(page: Page, lang: Language) {
        `<meta ${key.startsWith("og:") ? "property" : "name"}="${key}" content="${escape(value)}">`,
    )
    .join("\n")}
- <script type="application/ld+json">${JSON.stringify(structuredData(page, lang)).replaceAll("<", "\\u003c")}</script>`;
+ <script type="application/ld+json">${JSON.stringify(structuredData(page, lang, c)).replaceAll("<", "\\u003c")}</script>`;
 }
