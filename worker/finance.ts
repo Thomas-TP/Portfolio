@@ -70,7 +70,9 @@ export function extremes(items: Source[], stocks: string[], now = Date.now()): M
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const r = await fetch(provider + path, {
     ...init,
-    redirect: "error",
+    // Workers rejects "error" at our compatibility date. Never follow redirects
+    // with an authorization code or bearer token. The status check rejects 3xx.
+    redirect: "manual",
     signal: AbortSignal.timeout(9000),
   });
   if (!r.ok) throw Error("Parqet unavailable");
@@ -137,7 +139,7 @@ async function callback(req: Request, bucket: R2Bucket) {
   const record = await bucket.get(pending),
     flow = await record?.json<Pending>();
   const code = params.get("code");
-  let result = "error";
+  let result = params.has("error") ? "denied" : "expired";
   if (
     flow &&
     record &&
@@ -150,7 +152,8 @@ async function callback(req: Request, bucket: R2Bucket) {
       .includes(binding + "=" + flow.nonce)
   ) {
     const once = await bucket.put(pending, "null", { onlyIf: { etagMatches: record.etag } });
-    if (once)
+    if (once) {
+      result = "exchange";
       try {
         const auth = await exchange(flow.client, {
           grant_type: "authorization_code",
@@ -158,11 +161,14 @@ async function callback(req: Request, bucket: R2Bucket) {
           redirect_uri: redirect,
           code_verifier: flow.verifier,
         });
+        result = "save";
         await bucket.put(storage, JSON.stringify({ auth }));
         result = "connected";
       } catch {
-        /* Never include token responses or OAuth parameters in errors. */
+        // Keep only the failed stage. No code, token, or user data in logs.
+        console.warn("Parqet connection failed", result);
       }
+    }
   }
   return new Response(null, {
     status: 303,

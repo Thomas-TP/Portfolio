@@ -22,11 +22,12 @@ test("Parqet lie le retour au navigateur, garde les jetons privés et attend la 
     auth.searchParams.get("redirect_uri") + "?code=local&state=" + auth.searchParams.get("state");
   const cookie = start.headers.get("set-cookie")!.split(";")[0];
   expect((await financeAdmin(new Request(callback), bucket)).headers.get("location")).toEndWith(
-    "parqet=error",
+    "parqet=expired",
   );
   const calls: string[] = [];
   globalThis.fetch = (async (path: string, init: RequestInit) => {
     calls.push(path);
+    expect(init.redirect).toBe("manual");
     if (path.endsWith("/oauth2/token")) {
       expect((init.body as URLSearchParams).get("code_verifier")).toHaveLength(43);
       return Response.json({
@@ -56,7 +57,9 @@ test("Parqet lie le retour au navigateur, garde les jetons privés et attend la 
     expect((await financeAdmin(request, bucket)).headers.get("location")).toEndWith(
       "parqet=connected",
     );
-    expect((await financeAdmin(request, bucket)).headers.get("location")).toEndWith("parqet=error");
+    expect((await financeAdmin(request, bucket)).headers.get("location")).toEndWith(
+      "parqet=expired",
+    );
     expect(calls).toHaveLength(1);
     const publicReq = new Request(origin + "/api/activity/markets");
     expect(await (await market(publicReq, bucket)).json()).toBeNull();

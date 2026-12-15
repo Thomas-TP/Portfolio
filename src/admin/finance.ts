@@ -19,6 +19,13 @@ export function mountFinance(
   const status = root.querySelector<HTMLElement>("[role=status]")!;
   let inFlight = false;
   const result = new URLSearchParams(location.search).get("parqet");
+  const messages = new Map([
+    ["expired", "La demande a expiré ou a déjà servi. Relance la connexion dans ce navigateur."],
+    ["denied", "Parqet n’a pas accordé l’accès. Vérifie l’autorisation de lecture."],
+    ["exchange", "Le site n’a pas pu échanger le code Parqet. Relance la connexion."],
+    ["save", "La connexion n’a pas pu être enregistrée. Réessaie dans un instant."],
+    ["error", "Connexion interrompue. Relance l’autorisation."],
+  ]);
   const intro = `<p>Connexion privée en lecture seule. Seuls les noms et les variations sur un jour des deux extrêmes seront publics après validation. Les soldes et quantités restent privés.</p>`;
   function render(data: Data) {
     if (!data.connected) {
@@ -79,8 +86,8 @@ export function mountFinance(
           ? "Variations publiées."
           : action === "pause"
             ? "Affichage désactivé."
-            : action === "load" && result === "error"
-              ? "Connexion interrompue. Relance l’autorisation."
+            : action === "load" && result
+              ? (messages.get(result) ?? "")
               : "";
     } catch (e) {
       area.innerHTML =
