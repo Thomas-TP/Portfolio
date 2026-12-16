@@ -53,7 +53,7 @@ export function mountRunning(
      : ""
  }
  <small>Lecture seule des activités. Pour calculer les totaux, le site demande le type, la durée active, la distance et le dénivelé des exercices. Aucun trajet ni rythme cardiaque. Cloudflare R2 conserve la configuration, les autorisations et le dernier bilan, sans les séances individuelles. Déconnecter efface ces données du site et demande la révocation à Google.</small>
- <p>Si tu publies, tous les visiteurs pourront voir ces totaux dans « À propos » avec le lien Strava du profil. Mise à jour automatique à la consultation, au plus une fois par heure après une synchronisation réussie.</p>
+ <p>Si tu publies, tous les visiteurs pourront voir ces totaux dans « À propos » avec le lien Strava du profil. Mise à jour automatique toutes les heures. <a href="/course/confidentialite/" target="_blank" rel="noopener">Confidentialité du suivi sportif ↗</a></p>
  ${s.revoke ? '<p>Connexion locale supprimée. <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Termine la révocation chez Google ↗</a></p>' : ""}
  <footer>${s.configured ? button("disconnect", "Déconnecter") : ""}${s.connected ? button("sync", "Actualiser") : ""}${button("connect", s.connected ? "Reconnecter" : "Suivre mes courses avec Google Health ↗", !s.connected)}
  ${s.published ? button("pause", "Masquer") : r?.count ? button("publish", "Publier mes totaux", true) : ""}</footer>`;

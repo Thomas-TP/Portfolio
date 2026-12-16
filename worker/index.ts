@@ -1,8 +1,8 @@
 import { contact, type ContactEnv } from "./contact";
 import { documents, type Env } from "./documents";
 import { activity } from "./activity";
-import { running } from "./running";
-import { market } from "./finance";
+import { running, refreshRunning } from "./running";
+import { market, refreshMarket } from "./finance";
 import { renderProfile } from "./profile";
 const headers = { "Cache-Control": "no-store" };
 const fail = (status: number) => Response.json({ error: status }, { status, headers });
@@ -54,6 +54,14 @@ export async function check(request: Request, send = fetch) {
   }
 }
 export default {
+  async scheduled(_controller: unknown, env: Pick<Env, "CV">) {
+    // Each source reserves its own interval. Finish both even if one provider fails.
+    const results = await Promise.allSettled([refreshMarket(env.CV), refreshRunning(env.CV)]);
+    const failed = results.flatMap((result, index) =>
+      result.status === "rejected" ? [index === 0 ? "Parqet" : "Google Health"] : [],
+    );
+    if (failed.length) throw Error("Échec de synchronisation · " + failed.join(", "));
+  },
   async fetch(
     request: Request,
     env: Env & ContactEnv,

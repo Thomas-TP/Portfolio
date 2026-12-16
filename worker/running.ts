@@ -134,12 +134,34 @@ async function sync(data: Config, code?: string) {
       if (code) data.published = false;
       data.totals = sumRuns(sessions);
       data.synced = Date.now();
-      data.next = data.synced + hour;
+      data.next = (Math.floor(data.synced / hour) + 1) * hour;
       return;
     }
     query.set("pageToken", page.nextPageToken);
   }
   throw Error("Incomplete response");
+}
+export async function refreshRunning(bucket: R2Bucket, scheduled = true) {
+  const record = await bucket.get(key);
+  const data = await record?.json<Config | null>();
+  if (!record || !data?.published || !data.refresh) return null;
+  if ((data.next || 0) <= Date.now()) {
+    data.next = Date.now() + hour / 4;
+    const lock = await bucket.put(key, JSON.stringify(data), {
+      onlyIf: { etagMatches: record.etag },
+    });
+    if (!lock) return null;
+    try {
+      await sync(data);
+      if (!(await bucket.put(key, JSON.stringify(data), { onlyIf: { etagMatches: lock.etag } })))
+        return null;
+    } catch {
+      if (scheduled) throw Error("Google Health");
+    }
+  }
+  return data.synced && Date.now() - data.synced < 24 * hour && data.totals?.count
+    ? data.totals
+    : null;
 }
 export async function running(req: Request, bucket: R2Bucket) {
   const url = new URL(req.url);
@@ -157,6 +179,7 @@ export async function running(req: Request, bucket: R2Bucket) {
   )
     return forbidden();
 
+  if (isPublic) return json(await refreshRunning(bucket, false));
   const record = await bucket.get(key);
   let data = await record?.json<Config | null>();
   let etag = record?.etag;
@@ -167,24 +190,6 @@ export async function running(req: Request, bucket: R2Bucket) {
     if (!saved) return false;
     etag = saved.etag;
     return true;
-  }
-  if (isPublic) {
-    if (!data?.published || !data.refresh) return json(null);
-    if ((data.next || 0) <= Date.now()) {
-      data.next = Date.now() + hour / 4;
-      if (!(await save())) return json(null);
-      try {
-        await sync(data);
-        if (!(await save())) return json(null);
-      } catch {
-        /* Keep the last complete snapshot for at most a day. */
-      }
-    }
-    return json(
-      data.synced && Date.now() - data.synced < 24 * hour && data.totals?.count
-        ? data.totals
-        : null,
-    );
   }
   if (callback) {
     const back = (result: string) =>

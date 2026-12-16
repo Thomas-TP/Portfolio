@@ -223,27 +223,24 @@ async function connection(bucket: R2Bucket) {
 }
 export async function market(req: Request, bucket: R2Bucket) {
   if (req.method !== "GET") return new Response(null, { status: 405 });
+  return json(await refreshMarket(bucket).catch(() => null));
+}
+export async function refreshMarket(bucket: R2Bucket) {
   const conn = await connection(bucket);
-  if (!conn?.data.published || !conn.data.stocks || !conn.data.portfolio) return json(null);
+  if (!conn?.data.published || !conn.data.stocks || !conn.data.portfolio) return null;
   const { data, save, selections } = conn;
   const stocks = conn.data.stocks,
     portfolio = conn.data.portfolio;
   if ((data.next || 0) <= Date.now()) {
-    data.next = Date.now() + 300000;
-    try {
-      // Reserve this window before the external call. Concurrent reads reuse the last snapshot.
-      await save();
-      const result = extremes(await selections(portfolio), stocks);
-      data.result = result;
-      await save();
-    } catch {
-      return json(null);
-    }
+    // Align to cron boundaries so small variations in delivery don't skip a tick.
+    data.next = (Math.floor(Date.now() / 300000) + 1) * 300000;
+    await save();
+    data.result = extremes(await selections(portfolio), stocks);
+    await save();
   }
   const result = data.result;
-  if (!result || Date.now() - result.updated > 600000 || !(result.up || result.down))
-    return json(null);
-  return json(result);
+  if (!result || Date.now() - result.updated > 600000 || !(result.up || result.down)) return null;
+  return result;
 }
 export async function financeAdmin(req: Request, bucket: R2Bucket) {
   const path = new URL(req.url).pathname;

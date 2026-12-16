@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confidentialité du suivi de course · Portfolio de Thomas Prud’homme</title>
+    <link rel="icon" href="/tp.svg" />
+    <link rel="stylesheet" href="/course/style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/course/"
+        ><img src="/tp.svg" alt="" width="36" height="36" />Portfolio · Course à pied</a
+      >
+      <article>
+        <span>Google Health · 16 décembre 2026</span>
+        <h1>Confidentialité du suivi de course.</h1>
+        <p>
+          Je suis Thomas Prud’homme, responsable du suivi sportif de mon portfolio. Je suis le seul
+          à pouvoir connecter mon compte Google Health dans l’administration. Ce suivi ne demande
+          aucune donnée sportive aux visiteurs.
+        </p>
+        <h2>Données utilisées</h2>
+        <p>
+          Lors de la connexion, le serveur vérifie que le compte est associé à Google Health. Il
+          utilise l’accès en lecture seule aux activités physiques pour calculer un bilan de course
+          sur 28 jours. Il demande le type d’exercice, la durée active, la distance et le dénivelé
+          positif. Il ne demande ni tracés GPS ni fréquence cardiaque.
+        </p>
+        <h2>Partage et conservation</h2>
+        <p>
+          Le serveur traite les séances en mémoire. Le stockage privé Cloudflare R2 conserve les
+          identifiants de connexion, le dernier bilan et les informations techniques de
+          synchronisation jusqu’à la déconnexion. Chaque nouveau bilan remplace le précédent.
+        </p>
+        <p>
+          Le bilan reste privé jusqu’à ce que j’active son partage. Tout visiteur peut alors
+          consulter le nombre de courses et les totaux disponibles. Le site les actualise chaque
+          heure. Le lien Strava ouvre un site externe. Aucune donnée Google Health ne lui est
+          transmise par cette intégration.
+        </p>
+        <p>
+          Ces données servent uniquement au suivi et au partage de ce bilan. Elles ne sont ni
+          vendues ni utilisées à des fins publicitaires. Leur utilisation respecte les
+          <a
+            href="https://developers.google.com/health/policies/health-api-developer-user-data-policy"
+            >règles de Google Health</a
+          >, y compris les restrictions d’utilisation et de transfert.
+        </p>
+        <h2>Contrôle et suppression</h2>
+        <p>
+          « Masquer » retire les totaux publics et suspend la mise à jour automatique. « Déconnecter
+          » efface la configuration et le bilan du site et demande la révocation à Google.
+          L’autorisation peut aussi être retirée dans le
+          <a href="https://myaccount.google.com/connections">compte Google</a>. Les séances
+          d’origine restent chez Google Health.
+        </p>
+        <p>
+          Pour toute question ou demande de suppression, écrivez à
+          <a href="mailto:thomas@prudhomme.li">thomas@prudhomme.li</a>.
+        </p>
+      </article>
+      <footer><a href="/course/">← Suivi de course</a> <a href="/">Portfolio ↗</a></footer>
+    </main>
+  </body>
+</html>
