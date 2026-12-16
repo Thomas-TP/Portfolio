@@ -1,6 +1,7 @@
 import type { R2Bucket } from "@cloudflare/workers-types";
 import { base64url } from "jose";
 
+const marketInterval = 3600000;
 const origin = "https://thomastp.ch",
   redirect = origin + "/admin/parqet/callback";
 const provider = "https://connect.parqet.com";
@@ -232,14 +233,14 @@ export async function refreshMarket(bucket: R2Bucket) {
   const stocks = conn.data.stocks,
     portfolio = conn.data.portfolio;
   if ((data.next || 0) <= Date.now()) {
-    // Align to cron boundaries so small variations in delivery don't skip a tick.
-    data.next = (Math.floor(Date.now() / 300000) + 1) * 300000;
+    data.next = Date.now() + marketInterval;
     await save();
     data.result = extremes(await selections(portfolio), stocks);
     await save();
   }
   const result = data.result;
-  if (!result || Date.now() - result.updated > 600000 || !(result.up || result.down)) return null;
+  if (!result || Date.now() - result.updated > 2 * marketInterval || !(result.up || result.down))
+    return null;
   return result;
 }
 export async function financeAdmin(req: Request, bucket: R2Bucket) {
@@ -286,7 +287,7 @@ export async function financeAdmin(req: Request, bucket: R2Bucket) {
       data.stocks = stocks;
       data.result = extremes(items, stocks);
       data.published = true;
-      data.next = Date.now() + 300000;
+      data.next = Date.now() + marketInterval;
       await save();
     }
     return json({

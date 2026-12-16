@@ -25,7 +25,7 @@ test("Profil protégé contre les dates impossibles, les liens externes et les c
     { to: "2027-02-31" },
     { from: "2028-01-01" },
     { workFr: "<script>" },
-    { sportUrl: "https://example.com" },
+    { school: "<invalid>" },
   ])
     expect(() => cleanCareer({ ...career, ...patch })).toThrow();
   const bucket = memoryBucket(),

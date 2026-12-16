@@ -1,3 +1,4 @@
+import { snapshot } from "./overview";
 import type { Language, Translator } from "./pages";
 import type { gitData } from "../worker/activity";
 import { escapeText as esc } from "./career";
@@ -108,9 +109,9 @@ export function activate(
   );
   const running = dialog.querySelector<HTMLElement>("[data-running]");
   async function showRuns() {
-    if (!running || signal.aborted || document.hidden || !box.open) return;
+    if (!running || signal.aborted) return;
     try {
-      const totals = await load<import("../worker/running").Totals | null>("running", signal);
+      const totals = (await snapshot).running;
       if (signal.aborted) return;
       running.replaceChildren();
       if (!totals?.count) return;
@@ -129,20 +130,16 @@ export function activate(
       const info = document.createElement("small");
       info.textContent = [t("28 derniers jours", "Last 28 days"), ...details].join(" · ");
       running.append(title!, info);
+      running.closest<HTMLElement>(".sport")!.hidden = false;
     } catch {
       running.replaceChildren();
     }
   }
   const markets = dialog.querySelector<HTMLElement>("[data-markets]")!;
-  const box = markets.closest("details")!;
-  let timer: number | undefined;
   async function refresh() {
-    if (!box.open || signal.aborted || document.hidden) return;
+    if (signal.aborted) return;
     try {
-      const result = await load<ReturnType<typeof import("../worker/finance").extremes> | null>(
-        "markets",
-        signal,
-      );
+      const result = (await snapshot).markets;
       markets.replaceChildren();
       if (!result || signal.aborted) return;
       const fmt = new Intl.NumberFormat(lang === "fr" ? "fr-CH" : "en-GB", {
@@ -163,23 +160,6 @@ export function activate(
       markets.replaceChildren();
     }
   }
-  box.addEventListener(
-    "toggle",
-    () => {
-      clearInterval(timer);
-      if (box.open) {
-        void showRuns();
-        void refresh();
-        timer = window.setInterval(refresh, 300000);
-      }
-    },
-    { signal },
-  );
-  document.addEventListener("visibilitychange", refresh, { signal });
-  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
-  document.addEventListener("visibilitychange", showRuns, { signal });
-  if (box.open) {
-    void refresh();
-    void showRuns();
-  }
+  void showRuns();
+  void refresh();
 }

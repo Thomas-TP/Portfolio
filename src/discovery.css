@@ -279,8 +279,7 @@
 .credentials img {
   object-fit: contain;
 }
-.credentials a:hover,
-.sport:hover {
+.credentials a:hover {
   box-shadow: inset 0 0 0 2px var(--yellow);
 }
 .credentials small {
@@ -292,7 +291,10 @@
 .credentials svg {
   margin-left: auto;
 }
-.discover .sport {
+.discover .sport[hidden] {
+  display: none;
+}
+.discover .sport:not([hidden]) {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -348,21 +350,6 @@
 .run-copy strong small {
   margin-top: 6px;
 }
-.run-copy > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 640 15px/1.25 Tight;
-}
-.run-copy > span svg {
-  width: 16px;
-  height: 16px;
-}
-.run-copy:has(strong:empty) > span {
-  font-size: clamp(18px, 3.5vw, 26px);
-  letter-spacing: -0.035em;
-}
-
 .garden {
   border-radius: 15px;
   padding: 16px;

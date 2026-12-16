@@ -1,4 +1,5 @@
 import { clientCareer, snapshot } from "./career";
+import "./overview";
 import { profileAt } from "./profile";
 import "./style.css";
 import "./cards.css";

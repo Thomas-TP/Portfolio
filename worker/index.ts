@@ -53,15 +53,14 @@ export async function check(request: Request, send = fetch) {
     return fail(503);
   }
 }
+export async function overview(bucket: Env["CV"]) {
+  const [markets, running] = await Promise.all([
+    refreshMarket(bucket).catch(() => null),
+    refreshRunning(bucket).catch(() => null),
+  ]);
+  return { markets, running };
+}
 export default {
-  async scheduled(_controller: unknown, env: Pick<Env, "CV">) {
-    // Each source reserves its own interval. Finish both even if one provider fails.
-    const results = await Promise.allSettled([refreshMarket(env.CV), refreshRunning(env.CV)]);
-    const failed = results.flatMap((result, index) =>
-      result.status === "rejected" ? [index === 0 ? "Parqet" : "Google Health"] : [],
-    );
-    if (failed.length) throw Error("Échec de synchronisation · " + failed.join(", "));
-  },
   async fetch(
     request: Request,
     env: Env & ContactEnv,
@@ -71,6 +70,10 @@ export default {
     if (pathname === "/api/contact") return contact(request, env, fetch, ctx);
     if (pathname === "/api/check") return check(request);
     try {
+      if (pathname === "/api/activity/overview") {
+        if (request.method !== "GET") return fail(405);
+        return Response.json(await overview(env.CV), { headers });
+      }
       if (pathname === "/api/activity/running") return await running(request, env.CV);
       if (pathname === "/api/activity/markets") return await market(request, env.CV);
       if (pathname.startsWith("/api/activity/")) return await activity(request, ctx);

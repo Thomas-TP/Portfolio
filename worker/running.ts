@@ -134,19 +134,19 @@ async function sync(data: Config, code?: string) {
       if (code) data.published = false;
       data.totals = sumRuns(sessions);
       data.synced = Date.now();
-      data.next = (Math.floor(data.synced / hour) + 1) * hour;
+      data.next = data.synced + 6 * hour;
       return;
     }
     query.set("pageToken", page.nextPageToken);
   }
   throw Error("Incomplete response");
 }
-export async function refreshRunning(bucket: R2Bucket, scheduled = true) {
+export async function refreshRunning(bucket: R2Bucket) {
   const record = await bucket.get(key);
   const data = await record?.json<Config | null>();
   if (!record || !data?.published || !data.refresh) return null;
   if ((data.next || 0) <= Date.now()) {
-    data.next = Date.now() + hour / 4;
+    data.next = Date.now() + hour;
     const lock = await bucket.put(key, JSON.stringify(data), {
       onlyIf: { etagMatches: record.etag },
     });
@@ -156,7 +156,7 @@ export async function refreshRunning(bucket: R2Bucket, scheduled = true) {
       if (!(await bucket.put(key, JSON.stringify(data), { onlyIf: { etagMatches: lock.etag } })))
         return null;
     } catch {
-      if (scheduled) throw Error("Google Health");
+      // Keep the last complete snapshot for a maximum of one day.
     }
   }
   return data.synced && Date.now() - data.synced < 24 * hour && data.totals?.count
@@ -179,7 +179,7 @@ export async function running(req: Request, bucket: R2Bucket) {
   )
     return forbidden();
 
-  if (isPublic) return json(await refreshRunning(bucket, false));
+  if (isPublic) return json(await refreshRunning(bucket));
   const record = await bucket.get(key);
   let data = await record?.json<Config | null>();
   let etag = record?.etag;

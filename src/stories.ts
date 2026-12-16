@@ -16,7 +16,7 @@ export function story(view: Section, t: Translator, lang: Language, c = clientCa
 <h3>${t("J’ai commencé par les jeux vidéo.", "It started with video games.")}</h3>
 <p>${t("Petit, je touchais à tout ce qui avait un écran.", "As a kid, I tinkered with anything that had a screen.")} ${info.studying ? t(`Je suis en ${info.year} de CFC d’informaticien à ${esc(c.school)}, en ${esc(info.course.toLocaleLowerCase("fr"))}.`, `I’m in ${info.year.toLowerCase()} of my IT apprenticeship at ${esc(c.school)}, studying ${esc(info.course.toLowerCase())}.`) : ""} ${info.active ? t("Je fais mon alternance chez ", "I work at ") + esc(info.employer) + t(", à ", ", in ") + esc(c.place) + ". " : ""}${t("Aujourd’hui, je passe une bonne partie de mon temps libre à développer Kategora.", "I spend much of my free time building Kategora.")}</p>
 <div class="line"><a class="btn" data-view="parcours" href="${urlFor("parcours", lang)}">${t("Mon parcours", "My journey")} ↗</a>${link(github, "GitHub")}</div></div>
-${extras(c, t)}`;
+${extras(t)}`;
     case "parcours":
       return experience(c, t, lang);
     case "kategora":

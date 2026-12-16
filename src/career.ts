@@ -18,7 +18,6 @@ export const initialCareer = {
     "In the law firm’s IT team, I’m learning how VMware vSphere, Azure services and business tools such as Abacus work together. I also help lawyers and administrative staff with their day-to-day IT needs.",
   tools: "Zammad, Teams, Abacus, vSphere, Azure",
   available: "2027-08",
-  sportUrl: "https://www.strava.com/athletes/120946596",
 };
 export type Career = typeof initialCareer;
 export const limits: Partial<Record<keyof Career, number>> = {
@@ -32,7 +31,6 @@ export const limits: Partial<Record<keyof Career, number>> = {
   workFr: 570,
   workEn: 570,
   tools: 110,
-  sportUrl: 100,
 };
 export function cleanCareer(raw: unknown): Career {
   const c = { ...initialCareer };
@@ -46,7 +44,7 @@ export function cleanCareer(raw: unknown): Career {
       v.trim().length > (limits[k] ?? 12) ||
       /[<>]/.test(v) ||
       Array.from(v).some((ch) => ch.charCodeAt(0) < 32) ||
-      (!v.trim() && initialCareer[k] && k !== "available" && k !== "sportUrl")
+      (!v.trim() && initialCareer[k] && k !== "available")
     )
       invalid();
     c[k] = v.trim();
@@ -66,8 +64,6 @@ export function cleanCareer(raw: unknown): Career {
     (c.available && !date(c.available + "-01"))
   )
     invalid();
-  if (c.sportUrl && !/^https:\/\/(www\.)?strava\.com\/athletes\/[\w-]+\/?$/.test(c.sportUrl))
-    throw new Error("Utilise le lien public strava.com/athletes/…");
   return c;
 }
 export function escapeText(s: string) {

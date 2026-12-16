@@ -128,7 +128,7 @@ export function experience(c: Career, t: Translator, lang: Language) {
  <div class="credentials">${badges.map(([id, label, issuer, path]) => `<a href="https://www.credly.com/badges/${id}/public_url" rel="noopener noreferrer" target="_blank"><img alt="" width="52" height="52" loading="lazy" referrerpolicy="no-referrer" src="https://images.credly.com/size/110x110/images/${path}"><span><small>${issuer}</small>${label}</span>${icon(ArrowUpRight)}</a>`).join("")}</div></details></div>`;
 }
 
-export function extras(c: Career, t: Translator) {
+export function extras(t: Translator) {
   return `<div class="discover">
 <details class="git-box" open><summary>${t("Activité GitHub", "GitHub activity")}<small id="stats"></small></summary><div class="contributions"></div></details>
 <details><summary>Home Assistant<small>Raspberry Pi 4</small></summary>
@@ -138,17 +138,13 @@ export function extras(c: Career, t: Translator) {
 <output>${t("Arrosage programmé", "Watering scheduled")}</output></div></details>
 <details><summary>${t("En dehors de l’informatique", "Beyond IT")}</summary>
 <p>${t("Course à pied, escalade, ski et simulation automobile. Je m’intéresse aussi aux marchés financiers.", "Running, climbing, skiing and sim racing. I also follow financial markets.")}</p>
-${
-  c.sportUrl
-    ? `<a class="sport" href="${esc(c.sportUrl)}" target="_blank" rel="noopener noreferrer">
+<div class="sport" hidden>
 <svg class="track" aria-hidden="true" viewBox="0 0 200 146" fill="none">
 <g transform="rotate(-26 100 73)" stroke="currentColor" stroke-width="1.5">
 ${[0, 7, 14, 21, 28, 35].map((d) => `<rect x="${9 + d}" y="${19 + d}" width="${182 - d * 2}" height="${108 - d * 2}" rx="${54 - d}" />`).join("")}
 <path d="M94 19v35m0 38v35" stroke-width="2" />
 <rect class="lap" x="23" y="33" width="154" height="80" rx="40" stroke-width="6" pathLength="100" stroke-linecap="round" stroke-dasharray="32 68" />
 </g></svg>
-<span class="run-copy"><small>${t("Course à pied", "Running")}</small><strong data-running></strong><span>${t("Mon profil Strava", "My Strava profile")} ${icon(ArrowUpRight)}</span></span></a>`
-    : ""
-}
+<span class="run-copy"><small>${t("Course à pied", "Running")}</small><strong data-running></strong></span></div>
 <div data-markets></div></details></div>`;
 }

@@ -36,7 +36,7 @@ export function mountFinance(
   <p>${data.published ? "En ligne" : "Aperçu privé"} · Choisis les actions à suivre. Vérifie les fonds et les ETF avant de publier. Les nouveaux titres nécessitent une validation.</p>
   <div class="equities">${data.items.map(({ isin, name, change }) => `<label><input type="checkbox" value="${esc(isin)}" ${(data.stocks ? data.stocks.includes(isin) : !/\b(ETF|ETC|UCITS|ETN|TRACKER|FUND|SICAV)\b/i.test(name)) ? "checked" : ""}><span>${esc(name)}<small>${esc(isin)}</small></span><b>${change ? change.pct + " %" : "—"}</b></label>`).join("")}</div>
   <div class="summary-card" role="status"></div>
-  <small>Parqet · Variation des cours en CHF sur un jour. Après publication, actualisation automatique toutes les 5 minutes. Les cotations peuvent être différées.</small>
+  <small>Parqet · Variation des cours en CHF sur un jour. Après publication, actualisation à la première visite après une heure. Les cotations peuvent être différées.</small>
   <footer>${button("disconnect", "Déconnecter")}${data.published ? button("pause", "Masquer") : ""}${button("publish", data.published ? "Mettre à jour" : "Publier les variations", true)}</footer>`;
     const preview = () => {
       const selected = Array.from(

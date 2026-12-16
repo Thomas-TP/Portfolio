@@ -3,13 +3,7 @@ import "./profile.css";
 type Version = { career: Career; version: string };
 type Field = [keyof Career, string, string?];
 const sections: [string, Field[]][] = [
-  [
-    "Disponibilité et liens",
-    [
-      ["available", "Disponible dès · vide pour masquer", "month"],
-      ["sportUrl", "Profil Strava · vide pour masquer", "url"],
-    ],
-  ],
+  ["Disponibilité", [["available", "Disponible dès · vide pour masquer", "month"]]],
   [
     "Formation",
     [
@@ -60,7 +54,7 @@ export function mountProfile(
           `<fieldset><legend>${section}</legend>${fields
             .map(
               ([key, title, type]) => `<label>${title}
-      ${type === "textarea" ? `<textarea rows="6" name="${key}" required maxlength="${limits[key]}"></textarea>` : `<input type="${type || "text"}" name="${key}" ${key === "sportUrl" || key === "available" ? "" : "required"} maxlength="${limits[key] ?? 12}" ${type === "number" ? 'min="2000" max="2099"' : ""}>`}</label>`,
+      ${type === "textarea" ? `<textarea rows="6" name="${key}" required maxlength="${limits[key]}"></textarea>` : `<input type="${type || "text"}" name="${key}" ${key === "available" ? "" : "required"} maxlength="${limits[key] ?? 12}" ${type === "number" ? 'min="2000" max="2099"' : ""}>`}</label>`,
             )
             .join("")}</fieldset>`,
       )

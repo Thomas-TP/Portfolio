@@ -1,6 +1,6 @@
 import { sender } from "./worker/mail.ts";
 import { email } from "./src/pages.ts";
-import { bindings, defineConfig, triggers } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
     name: "portfolio-thomastp",
@@ -10,7 +10,7 @@ export default defineConfig({
     observability: { enabled: true, headSamplingRate: 0.1, redactQueryString: true },
     compatibilityDate: "2026-12-01",
     entrypoint: "./worker/index.ts",
-    triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
+    triggers: [],
     env: {
       CONTACT_TURNSTILE_SECRET: bindings.secret(),
       CONTACT_MAIL: bindings.sendEmail({
