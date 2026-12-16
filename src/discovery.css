@@ -264,8 +264,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
   gap: 8px;
 }
-.credentials a,
-.sport {
+.credentials a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -284,21 +283,86 @@
 .sport:hover {
   box-shadow: inset 0 0 0 2px var(--yellow);
 }
-.credentials small,
-.sport small {
+.credentials small {
   display: block;
   font-size: 12px;
   font-weight: 480;
   margin-bottom: 2px;
 }
-.credentials svg,
-.sport svg:last-child {
+.credentials svg {
   margin-left: auto;
 }
-.sport {
-  margin-top: 12px;
-  padding: 15px;
+.discover .sport {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 130px;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-top: 14px;
+  padding: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.025em;
 }
+.sport .track {
+  position: absolute;
+  right: -3%;
+  width: 44%;
+  height: auto;
+  max-width: 240px;
+  color: color-mix(in srgb, var(--ink) 27%, transparent);
+  z-index: -1;
+}
+.track .lap {
+  stroke: var(--yellow);
+  stroke-dashoffset: -12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track .lap {
+    transition: stroke-dashoffset 1.1s var(--ease);
+  }
+  .sport:is(:hover, :focus-visible) .lap {
+    stroke-dashoffset: -112;
+  }
+}
+.run-copy {
+  display: grid;
+  gap: 7px;
+  max-width: 62%;
+}
+.run-copy small {
+  display: block;
+  font: 510 13px/1.45 Inter;
+  letter-spacing: -0.01em;
+}
+.run-copy strong {
+  font: 700 clamp(27px, 5vw, 40px)/1 Tight;
+  letter-spacing: -0.045em;
+}
+.run-copy strong:empty {
+  display: none;
+}
+.run-copy strong small {
+  margin-top: 6px;
+}
+.run-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 640 15px/1.25 Tight;
+}
+.run-copy > span svg {
+  width: 16px;
+  height: 16px;
+}
+.run-copy:has(strong:empty) > span {
+  font-size: clamp(18px, 3.5vw, 26px);
+  letter-spacing: -0.035em;
+}
+
 .garden {
   border-radius: 15px;
   padding: 16px;
@@ -402,25 +466,6 @@
 .story,
 .cms {
   overflow-wrap: anywhere;
-}
-.sport-embed {
-  margin-top: 10px;
-  display: grid;
-  justify-items: center;
-  overflow: auto;
-  container-type: inline-size;
-}
-.sport-embed iframe {
-  border: 0;
-  border-radius: 14px;
-  background: white;
-  color-scheme: light;
-  max-width: none;
-}
-@container (max-width:300px) {
-  .sport-embed iframe {
-    zoom: calc(100cqw / 300px);
-  }
 }
 [data-markets]:not(:empty) {
   margin-top: 18px;

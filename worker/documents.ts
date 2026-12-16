@@ -3,6 +3,7 @@ import type { R2Bucket } from "@cloudflare/workers-types";
 import { InputError, type Slot } from "../src/cv";
 import { change, readCatalog } from "./catalog";
 import { readProfile, writeProfile } from "./profile";
+import { running } from "./running";
 import { financeAdmin } from "./finance";
 
 export type Env = { CV: R2Bucket; ASSETS: { fetch(request: Request): Promise<Response> } };
@@ -46,6 +47,8 @@ async function admin(request: Request, env: Env, path: string) {
   const error = (status: number, message: string) =>
     Response.json({ error: message }, { status, headers });
   if (!(await authorized(request))) return error(403, "Accès refusé.");
+  if (path === "/admin/api/running" || path === "/admin/running/callback")
+    return running(request, env.CV);
   if (path === "/admin/api/parqet" || path === "/admin/parqet/callback")
     return financeAdmin(request, env.CV);
   if (request.method === "GET") {

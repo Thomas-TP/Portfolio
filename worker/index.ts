@@ -1,6 +1,7 @@
 import { contact, type ContactEnv } from "./contact";
 import { documents, type Env } from "./documents";
 import { activity } from "./activity";
+import { running } from "./running";
 import { market } from "./finance";
 import { renderProfile } from "./profile";
 const headers = { "Cache-Control": "no-store" };
@@ -62,6 +63,7 @@ export default {
     if (pathname === "/api/contact") return contact(request, env, fetch, ctx);
     if (pathname === "/api/check") return check(request);
     try {
+      if (pathname === "/api/activity/running") return await running(request, env.CV);
       if (pathname === "/api/activity/markets") return await market(request, env.CV);
       if (pathname.startsWith("/api/activity/")) return await activity(request, ctx);
       if (pathname === "/cv/" || pathname === "/en/resume/")

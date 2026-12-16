@@ -106,7 +106,33 @@ export function activate(
           : t("Arrosage programmé", "Watering scheduled");
       }),
   );
-  const strava = dialog.querySelector<HTMLButtonElement>("[data-strava] button");
+  const running = dialog.querySelector<HTMLElement>("[data-running]");
+  async function showRuns() {
+    if (!running || signal.aborted || document.hidden || !box.open) return;
+    try {
+      const totals = await load<import("../worker/running").Totals | null>("running", signal);
+      if (signal.aborted) return;
+      running.replaceChildren();
+      if (!totals?.count) return;
+      const { count, km, minutes, gain } = totals;
+      const details = [
+        count + " " + (count === 1 ? t("sortie", "run") : t("sorties", "runs")),
+        minutes == null
+          ? ""
+          : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0"),
+        gain == null ? "" : gain + t(" m D+", " m ascent"),
+      ].filter(Boolean);
+      const title =
+        km == null
+          ? details.shift()
+          : km.toLocaleString(lang, { maximumFractionDigits: 1 }) + " km";
+      const info = document.createElement("small");
+      info.textContent = [t("28 derniers jours", "Last 28 days"), ...details].join(" · ");
+      running.append(title!, info);
+    } catch {
+      running.replaceChildren();
+    }
+  }
   const markets = dialog.querySelector<HTMLElement>("[data-markets]")!;
   const box = markets.closest("details")!;
   let timer: number | undefined;
@@ -142,6 +168,7 @@ export function activate(
     () => {
       clearInterval(timer);
       if (box.open) {
+        void showRuns();
         void refresh();
         timer = window.setInterval(refresh, 300000);
       }
@@ -150,16 +177,9 @@ export function activate(
   );
   document.addEventListener("visibilitychange", refresh, { signal });
   signal.addEventListener("abort", () => clearInterval(timer), { once: true });
-  if (box.open) void refresh();
-  if (strava)
-    strava.onclick = () => {
-      const iframe = document.createElement("iframe");
-      iframe.title = t("Ma semaine sur Strava", "My week on Strava");
-      iframe.src =
-        "https://www.strava.com/athletes/120946596/activity-summary/ba6e40130197be77a453ed7105748c66ff42eda2";
-      iframe.referrerPolicy = "no-referrer";
-      iframe.width = "300";
-      iframe.height = "160";
-      strava.replaceWith(iframe);
-    };
+  document.addEventListener("visibilitychange", showRuns, { signal });
+  if (box.open) {
+    void refresh();
+    void showRuns();
+  }
 }

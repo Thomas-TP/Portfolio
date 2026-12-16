@@ -17,6 +17,7 @@ import { isPDF, isSlot, slots, sizeLimit, type Slot, type Catalog, type Revision
 import "../resume/resume.css";
 import "./studio.css";
 import { mountProfile } from "./profile";
+import { mountRunning } from "./running";
 import { mountFinance } from "./finance";
 
 const main = document.querySelector("main")!;
@@ -96,8 +97,10 @@ function init() {
  <section class="publish"><div class="signal">${icon(Check)}</div><div class="summary"><h2></h2><p></p></div><button class="primary" id="publish" disabled>${icon(CloudUpload)} Publier</button></section>
  <p id="notice" role="status" aria-live="polite"></p>
  <details class="profile-editor"><summary>Mon profil</summary><form></form><p role="status"></p></details>
+ <details class="profile-editor" id="running"><summary>Course à pied</summary><div class="run-controls"></div><p role="status"></p></details>
  <details class="profile-editor" id="finance"><summary>Marchés · Parqet</summary><div class="finance-controls"></div><p role="status"></p></details>`;
   mountProfile(main.querySelector(".profile-editor")!, api);
+  mountRunning(main.querySelector("#running")!, api);
   mountFinance(main.querySelector("#finance")!, api);
   for (const slot of slots) {
     const input = document.getElementById(slot) as HTMLInputElement;

@@ -102,6 +102,27 @@
 .profile-editor > [role="status"]:not(:empty) {
   padding-bottom: 20px;
 }
+.run-controls {
+  display: grid;
+  gap: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.run-controls a {
+  text-decoration: underline;
+  color: inherit;
+}
+.run-controls label {
+  display: grid;
+  gap: 10px;
+}
+.run-controls footer {
+  margin-top: 0;
+}
+.run-controls small {
+  color: var(--muted);
+}
 .finance-controls {
   display: grid;
   gap: 14px;

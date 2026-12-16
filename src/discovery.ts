@@ -10,7 +10,6 @@ import {
   GitBranch,
   CloudRain,
   Sun,
-  Activity,
 } from "lucide";
 
 const badges = [
@@ -139,6 +138,17 @@ export function extras(c: Career, t: Translator) {
 <output>${t("Arrosage programmé", "Watering scheduled")}</output></div></details>
 <details><summary>${t("En dehors de l’informatique", "Beyond IT")}</summary>
 <p>${t("Course à pied, escalade, ski et simulation automobile. Je m’intéresse aussi aux marchés financiers.", "Running, climbing, skiing and sim racing. I also follow financial markets.")}</p>
-${c.sportUrl ? `<a class="sport" href="${esc(c.sportUrl)}" target="_blank" rel="noopener noreferrer">${icon(Activity)}<span>${t("Mon profil Strava", "My Strava profile")}</span>${icon(ArrowUpRight)}</a>${c.sportUrl.endsWith("/120946596") ? `<div class="sport-embed" data-strava data-js><button class="btn">${t("Afficher ma semaine sur Strava", "Load my week on Strava")}</button></div>` : ""}` : ""}
+${
+  c.sportUrl
+    ? `<a class="sport" href="${esc(c.sportUrl)}" target="_blank" rel="noopener noreferrer">
+<svg class="track" aria-hidden="true" viewBox="0 0 200 146" fill="none">
+<g transform="rotate(-26 100 73)" stroke="currentColor" stroke-width="1.5">
+${[0, 7, 14, 21, 28, 35].map((d) => `<rect x="${9 + d}" y="${19 + d}" width="${182 - d * 2}" height="${108 - d * 2}" rx="${54 - d}" />`).join("")}
+<path d="M94 19v35m0 38v35" stroke-width="2" />
+<rect class="lap" x="23" y="33" width="154" height="80" rx="40" stroke-width="6" pathLength="100" stroke-linecap="round" stroke-dasharray="32 68" />
+</g></svg>
+<span class="run-copy"><small>${t("Course à pied", "Running")}</small><strong data-running></strong><span>${t("Mon profil Strava", "My Strava profile")} ${icon(ArrowUpRight)}</span></span></a>`
+    : ""
+}
 <div data-markets></div></details></div>`;
 }
