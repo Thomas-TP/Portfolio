@@ -44,7 +44,7 @@
   a,
   summary,
   .wordmark,
-  .board input[type="range"] {
+  :is(.board, .ha-lab) input[type="range"] {
     cursor: var(--click-cursor);
   }
   :is(button, a, summary, .wordmark) *,
@@ -56,19 +56,19 @@
   .details .resume img {
     cursor: var(--arrow-cursor);
   }
-  .board input[type="range"]::-webkit-slider-thumb {
+  :is(.board, .ha-lab) input[type="range"]::-webkit-slider-thumb {
     cursor: var(--grab-cursor);
   }
-  .board input[type="range"]:active::-webkit-slider-thumb {
+  :is(.board, .ha-lab) input[type="range"]:active::-webkit-slider-thumb {
     cursor: var(--drag-cursor);
   }
-  .board input[type="range"]::-moz-range-thumb {
+  :is(.board, .ha-lab) input[type="range"]::-moz-range-thumb {
     cursor: var(--grab-cursor);
   }
-  .board input[type="range"]:active::-moz-range-thumb {
+  :is(.board, .ha-lab) input[type="range"]:active::-moz-range-thumb {
     cursor: var(--drag-cursor);
   }
-  .board input[type="range"]:active {
+  :is(.board, .ha-lab) input[type="range"]:active {
     cursor: var(--range-cursor);
   }
   .details .turntable[tabindex] {

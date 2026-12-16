@@ -1,16 +1,7 @@
 import { escapeText as esc, snapshot, type Career } from "./career";
 import { urlFor, type Language, type Translator } from "./pages";
 import { icon } from "./icons";
-import {
-  ArrowUpRight,
-  Cloud,
-  BrainCircuit,
-  House,
-  Server,
-  GitBranch,
-  CloudRain,
-  Sun,
-} from "lucide";
+import { ArrowUpRight, Cloud, BrainCircuit, House, Server, GitBranch } from "lucide";
 
 const badges = [
   [
@@ -131,11 +122,11 @@ export function experience(c: Career, t: Translator, lang: Language) {
 export function extras(t: Translator) {
   return `<div class="discover">
 <details class="git-box" open><summary>${t("Activité GitHub", "GitHub activity")}<small id="stats"></small></summary><div class="contributions"></div></details>
-<details><summary>Home Assistant<small>Raspberry Pi 4</small></summary>
-<p>${t("Je suis ma production solaire et je reçois une alerte quand mon imprimante 3D termine une pièce. En décembre 2026, mon installation comptait 44 automatisations.", "I track solar production and get notified when my 3D printer finishes a print. In December 2026, my setup had 44 automations.")}</p>
-<div class="garden" data-js><small>${t("Démo · Arrosage automatique", "Demo · Automatic watering")}</small>
-<div><button type="button" aria-pressed="true">${icon(Sun)}${t("Temps sec", "Dry weather")}</button><button type="button" aria-pressed="false">${icon(CloudRain)}${t("Pluie prévue", "Rain forecast")}</button></div>
-<output>${t("Arrosage programmé", "Watering scheduled")}</output></div></details>
+<details class="ha-lab"><summary>Home Assistant<small>Raspberry Pi 4</small></summary>
+<div data-lab data-js></div>
+<p>${t("Quand ma Bambu Lab termine une pièce, Home Assistant m’envoie une photo sur Discord. Si l’impression échoue, je reçois une alerte tout de suite.", "When my Bambu Lab finishes a print, Home Assistant sends me a photo on Discord. If the print fails, I get an alert right away.")}</p>
+<p>${t("J’adapte l’arrosage du jardin aux prévisions de MétéoSuisse. Dès 4 mm de pluie prévus sur 24 h, la vanne reste fermée.", "I adjust watering in my garden using MeteoSwiss forecasts. If at least 4 mm of rain is expected in 24 hours, the valve stays closed.")}</p>
+</details>
 <details><summary>${t("En dehors de l’informatique", "Beyond IT")}</summary>
 <p>${t("Course à pied, escalade, ski et simulation automobile. Je m’intéresse aussi aux marchés financiers.", "Running, climbing, skiing and sim racing. I also follow financial markets.")}</p>
 <div class="sport" hidden>

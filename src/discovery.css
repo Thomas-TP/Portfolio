@@ -350,35 +350,6 @@
 .run-copy strong small {
   margin-top: 6px;
 }
-.garden {
-  border-radius: 15px;
-  padding: 16px;
-  background: var(--panel);
-  margin-top: 14px;
-}
-.garden > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 10px 0;
-}
-.garden button {
-  display: inline-flex;
-  align-items: center;
-  background: var(--paper);
-  border-radius: 10px;
-  padding: 10px;
-  min-height: 44px;
-  font-size: 13px;
-  gap: 6px;
-}
-.garden button[aria-pressed="true"] {
-  background: var(--yellow);
-  color: #111;
-}
-.garden output {
-  font-weight: 600;
-}
 .git-nums,
 .git-languages {
   display: flex;

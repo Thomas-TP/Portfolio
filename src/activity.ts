@@ -97,16 +97,21 @@ export function activate(
         root.innerHTML = `<a href="https://github.com/Thomas-TP" rel="noopener" target="_blank">${t("Voir mes contributions sur GitHub", "View my contributions on GitHub")} ↗</a>`;
       }
     });
-  const buttons = dialog.querySelectorAll<HTMLButtonElement>(".garden button");
-  buttons.forEach(
-    (button, index) =>
-      (button.onclick = () => {
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-        dialog.querySelector("output")!.textContent = index
-          ? t("Arrosage suspendu", "Watering paused")
-          : t("Arrosage programmé", "Watering scheduled");
-      }),
-  );
+  const lab = dialog.querySelector<HTMLDetailsElement>(".ha-lab")!;
+  function openLab() {
+    if (!lab.open) return;
+    lab.removeEventListener("toggle", openLab);
+    void import("./automations")
+      .then(({ mountLab }) => {
+        if (!signal.aborted) mountLab(lab, t, signal);
+      })
+      .catch(() => {
+        // Both examples stay readable if the interactive module is unavailable.
+        if (!signal.aborted) lab.addEventListener("toggle", openLab, { signal });
+      });
+  }
+  lab.addEventListener("toggle", openLab, { signal });
+  openLab();
   const running = dialog.querySelector<HTMLElement>("[data-running]");
   async function showRuns() {
     if (!running || signal.aborted) return;
