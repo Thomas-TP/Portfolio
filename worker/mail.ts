@@ -1,8 +1,15 @@
 import type { EmailMessageBuilder } from "@cloudflare/workers-types";
 import { email as inbox, type Language } from "../src/pages.ts";
+import { reasons, type Reason } from "../src/reasons.ts";
 
 export const sender = "contact@portfolio.thomastp.ch";
-export type ContactMessage = { name: string; email: string; message: string; lang: Language };
+export type ContactMessage = {
+  name: string;
+  email: string;
+  message: string;
+  lang: Language;
+  reason?: Reason;
+};
 const escape = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -22,13 +29,14 @@ const clock = new Intl.DateTimeFormat("fr-CH", {
 // Tables and inline defaults keep the message usable in mail clients without CSS support.
 export function composeMail(input: ContactMessage, now = new Date()): EmailMessageBuilder {
   const { name, email, message, lang } = input;
-  const subject = `Portfolio · Message de ${name}`;
+  const topic = input.reason && reasons[input.reason][0];
+  const subject = `Portfolio · ${topic ? topic + " · " : ""}Message de ${name}`;
   const date = clock.format(now);
   const language = lang === "fr" ? "Français" : "Anglais";
   const link = `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
   const text = `Nouveau message de ${name}
 ${email}
-${date} (Genève) · Formulaire en ${language.toLowerCase()}
+${date} (Genève) · Formulaire en ${language.toLowerCase()}${topic ? " · " + topic : ""}
 
 ${message}
 
@@ -38,7 +46,7 @@ https://thomastp.ch`;
     lang: "fr",
     subject,
     preview: Array.from(message).slice(0, 105).join(""),
-    headline: "Nouveau message",
+    headline: topic || "Nouveau message",
     stamp: date + " · Genève / " + language,
     content: `<div class="sub" style="font-size:11px;letter-spacing:1.6px;font-weight:bold;color:#616169">DE LA PART DE</div>
 <div class="who ink" style="margin:7px 0 4px;font-size:26px;font-weight:bold;letter-spacing:-1px;color:#151517;overflow-wrap:anywhere;word-break:break-word" dir="auto">${escape(name)}</div>
@@ -67,8 +75,10 @@ https://thomastp.ch`;
 export function composeReceipt({
   email,
   lang,
-}: Pick<ContactMessage, "lang" | "email">): EmailMessageBuilder {
+  reason,
+}: Pick<ContactMessage, "lang" | "email" | "reason">): EmailMessageBuilder {
   const fr = lang === "fr";
+  const topic = reason && reasons[reason][fr ? 0 : 1];
   const subject = fr
     ? "J’ai bien reçu ton message · Thomas Prud’homme"
     : "I received your message · Thomas Prud’homme";
@@ -86,7 +96,7 @@ export function composeReceipt({
     subject,
     preview: intro,
     headline,
-    stamp: fr ? "Confirmation de contact" : "Contact confirmation",
+    stamp: topic || (fr ? "Confirmation de contact" : "Contact confirmation"),
     content: `<div class="who ink" style="font-size:26px;font-weight:bold;letter-spacing:-1px;color:#151517">${intro}</div>
  <p class="ink" style="margin:18px 0;font-size:17px;line-height:1.6;color:#202025">${copy}</p>
  <p class="ink" style="font-size:17px;font-weight:bold;color:#151517;margin:0 0 25px">Thomas</p>
@@ -99,7 +109,7 @@ export function composeReceipt({
     replyTo: inbox,
     subject,
     html,
-    text: [intro, copy, "Thomas", website, notice].join("\n\n"),
+    text: [topic, intro, copy, "Thomas", website, notice].filter(Boolean).join("\n\n"),
   };
 }
 function layout({

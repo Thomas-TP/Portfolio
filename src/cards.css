@@ -10,6 +10,42 @@
   padding: 5px 0 5px clamp(15px, 2vw, 42px);
   border-left: 1px solid var(--line);
 }
+.reasons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.reasons button {
+  padding: 7px 13px;
+  min-height: 36px;
+  font: 570 13px/1.2 Inter;
+  letter-spacing: -0.02em;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.reasons button:hover {
+  border-color: var(--ink);
+}
+.reasons button[aria-pressed="true"] {
+  background: var(--yellow);
+  color: #111;
+  border-color: var(--yellow);
+}
+@media (pointer: coarse) {
+  .reasons button {
+    min-height: 42px;
+  }
+}
+@media (max-width: 400px) {
+  .reasons button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
 .credit img {
   width: 24px;
   height: 24px;

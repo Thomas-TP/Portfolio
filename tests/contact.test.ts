@@ -90,6 +90,17 @@ test("Envoie au propriétaire avec réponse directe au visiteur, sans inclure le
   expect(mail.text).toContain("Thomas,\n\nUne question");
   expect(JSON.stringify(mail)).not.toContain(sample.token);
 });
+test("Le motif est traduit pour les deux destinataires et limité aux choix proposés", async () => {
+  const f = fixture();
+  expect((await f.submit(request({ reason: "job", lang: "en" }))).status).toBe(200);
+  expect(f.sent[0].subject).toContain("Stage ou emploi");
+  expect(f.sent[0].text).toContain("Stage ou emploi");
+  expect(f.receipts[0].html).toContain("Internship or job");
+  for (const reason of ["__proto__", "other", ["job"], "job\r\nCc: example"]) {
+    expect((await f.submit(request({ reason }))).status).toBe(400);
+  }
+  expect(f.sent).toHaveLength(1);
+});
 test("Conserve accents et retours en texte, échappe le HTML et utilise l’heure suisse", () => {
   const mail = composeMail(
     { ...sample, message: "<b>Démo</b> & suite", lang: "en" },

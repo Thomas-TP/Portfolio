@@ -4,11 +4,11 @@ import { profileAt } from "./profile";
 import "./style.css";
 import "./cards.css";
 import "./cursors.css";
-import { animate, stagger } from "motion";
 import { Volume2, VolumeX, X } from "lucide";
 import { sound, signature, note, tap, remember } from "./sound";
 import { panel, initPanel } from "./panels";
 import { home } from "./home";
+import { shareLink } from "./share";
 import { icon } from "./icons";
 import { metadata } from "./metadata";
 import { origin, pageAt, pages, translate, urlFor, type Section, type Page } from "./pages";
@@ -133,7 +133,9 @@ function localize(next: "fr" | "en") {
       targets[i].replaceChildren(...replacement.childNodes);
     });
   }
-  const controls = "[data-view], [data-theme], [data-sound], [data-lang], .monogram, .credit, nav";
+  const controls =
+    "[data-view], [data-theme], [data-sound], [data-share], [data-lang], .monogram, .credit, nav";
+  site.querySelector(".share-feedback")?.replaceChildren();
   const targets = site.querySelectorAll(controls);
   localized.querySelectorAll(controls).forEach((replacement, i) => {
     for (const attr of ["href", "title", "aria-label", "aria-current"]) {
@@ -221,6 +223,19 @@ dialog.oncancel = (e) => {
 dialog.onclick = (e) => {
   if (e.target === dialog) close();
 };
+async function sharePortfolio() {
+  const url = origin + urlFor("home", lang);
+  const feedback = site.querySelector<HTMLElement>(".share-feedback")!;
+  const result = await shareLink(url, navigator);
+  if (result === "copied") {
+    feedback.textContent = t("Lien copié", "Link copied");
+    clearTimeout(shareTimer);
+    shareTimer = window.setTimeout(() => feedback.replaceChildren(), 2300);
+  } else if (result === "manual") {
+    window.prompt(t("Copier le lien du portfolio", "Copy portfolio link"), url);
+  }
+}
+let shareTimer: number;
 let first = true;
 document.addEventListener("click", (e) => {
   const el = (e.target as Element).closest<HTMLElement>("button,a");
@@ -250,6 +265,10 @@ document.addEventListener("click", (e) => {
     else tap();
   }
   first = false;
+  if ("share" in data) {
+    void sharePortfolio();
+    return;
+  }
   if (data.theme) {
     stopTransition();
     const mode = data.theme;
@@ -275,6 +294,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     openPanel(target);
     if (el.matches(".availability, .opportunity")) {
+      dialog.querySelector('[data-reason="job"]')?.setAttribute("aria-pressed", "true");
       const copy = dialog.querySelector(".details > p");
       if (copy)
         copy.textContent = t(
@@ -334,10 +354,13 @@ reduced.onchange = render;
 render();
 route();
 setInterval(refreshTime, 30000);
-if (!reduced.matches && !dialog.open) {
-  animate(
-    ".wordmark, .tools, .grid > *",
-    { opacity: [0.86, 1], y: [12, 0], scale: [0.985, 1] },
-    { duration: 0.52, delay: stagger(0.047), ease: [0.22, 0.85, 0.23, 1] },
-  );
+if (root.hasAttribute("data-intro")) {
+  const finish = () => {
+    delete root.dataset.intro;
+    document.removeEventListener("pointerdown", finish);
+    document.removeEventListener("keydown", finish);
+  };
+  document.addEventListener("pointerdown", finish);
+  document.addEventListener("keydown", finish);
+  window.setTimeout(finish, 1150);
 }

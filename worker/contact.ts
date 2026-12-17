@@ -1,5 +1,6 @@
 import type { RateLimit, SendEmail } from "@cloudflare/workers-types";
 import { composeMail, composeReceipt, type ContactMessage } from "./mail";
+import { isReason } from "../src/reasons";
 
 export type ContactEnv = {
   CONTACT_TURNSTILE_SECRET: string;
@@ -16,7 +17,8 @@ const emailPattern =
   /^[a-z0-9!#$%&'*+/=?^_\x60{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_\x60{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 function parse(data: unknown): (ContactMessage & { token: string }) | null {
   if (!data || typeof data !== "object") return null;
-  const { name, email, message, lang, token } = data as Record<string, unknown>;
+  const { name, email, message, lang, token, reason } = data as Record<string, unknown>;
+  if (reason !== undefined && !isReason(reason)) return null;
   if (
     typeof name !== "string" ||
     name.length > 100 ||
@@ -36,7 +38,14 @@ function parse(data: unknown): (ContactMessage & { token: string }) | null {
     token.length > 2048
   )
     return null;
-  return { name: name.trim(), email, message: message.trim().replace(/\r\n?/g, "\n"), lang, token };
+  return {
+    name: name.trim(),
+    email,
+    message: message.trim().replace(/\r\n?/g, "\n"),
+    lang,
+    token,
+    reason,
+  };
 }
 
 async function readBody(request: Request) {
@@ -59,7 +68,7 @@ async function readBody(request: Request) {
   );
 }
 
-async function acknowledge(env: ContactEnv, { email, lang }: ContactMessage) {
+async function acknowledge(env: ContactEnv, { email, lang, reason }: ContactMessage) {
   try {
     const digest = await crypto.subtle.digest(
       "SHA-256",
@@ -67,7 +76,7 @@ async function acknowledge(env: ContactEnv, { email, lang }: ContactMessage) {
     );
     const key = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
     if ((await env.RECEIPT_LIMIT.limit({ key })).success)
-      await env.RECEIPTS.send(composeReceipt({ email, lang }));
+      await env.RECEIPTS.send(composeReceipt({ email, lang, reason }));
   } catch {
     // A failed receipt must never cause the visitor to send the original twice.
     console.error("Contact receipt failed");

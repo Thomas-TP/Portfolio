@@ -1,4 +1,5 @@
 import { initContact } from "./contact";
+import { reasons } from "./reasons";
 import { createElement, Download, Copy, Play, Rotate3d } from "lucide";
 import { profileAt } from "./profile";
 import { roundMarkup, initRound } from "./round";
@@ -70,6 +71,14 @@ ${story(view, t, lang)}</div>`,
  <div class="line"><a href="mailto:${email}">${email}</a><button class="copy" title="${t("Copier", "Copy")}" aria-label="${t("Copier", "Copy")}">${createElement(Copy).outerHTML}</button><span role="status"></span></div>
  <form class="contact-form" method="post"><div class="contact-field"><label for="sender">${t("Ton nom", "Your name")}</label><input id="sender" name="sender" autocomplete="name" required maxlength="100"></div>
  <div class="contact-field"><label for="email">${t("Ton e-mail", "Your email")}</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+ <div class="reasons" role="group" aria-label="${t("Motif facultatif", "Optional topic")}">
+ ${Object.entries(reasons)
+   .map(
+     ([id, labels]) =>
+       `<button type="button" data-reason="${id}" aria-pressed="false">${t(labels[0], labels[1])}</button>`,
+   )
+   .join("")}
+ </div>
  <div class="contact-field"><label for="message">Message</label><textarea id="message" name="message" rows="4" required maxlength="1500"></textarea></div>
  <div class="verification" data-state="checking">
   <div class="verification-info">

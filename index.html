@@ -10,6 +10,15 @@
     <script>
       try {
         document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+        if (
+          ["/", "/en/"].includes(location.pathname) &&
+          !location.hash &&
+          !localStorage.getItem("portfolio-intro") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          localStorage.setItem("portfolio-intro", "seen");
+          document.documentElement.dataset.intro = "";
+        }
       } catch {}
     </script>
     <style>

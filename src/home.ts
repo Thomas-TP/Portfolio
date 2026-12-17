@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   FileText,
   Mail,
+  Share2,
 } from "lucide";
 import { faWhatsapp, faGithub, faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
 import { icon } from "./icons";
@@ -28,6 +29,7 @@ const bars = [
 export function home(lang: Language, mode = "auto", soundOn = true, c = clientCareer()) {
   const info = snapshot(lang, c);
   const t = translate(lang);
+  const share = t("Partager le portfolio", "Share portfolio");
   const themeLabels = {
     auto: t("Système", "System"),
     light: t("Clair", "Light"),
@@ -54,6 +56,8 @@ export function home(lang: Language, mode = "auto", soundOn = true, c = clientCa
        `<button data-theme="${key}" aria-pressed="${key === mode}" title="${themeLabels[key]}" aria-label="${themeLabels[key]}">${icon(node)}</button>`,
    )
    .join("")}</div>
+ <button class="share" type="button" data-js data-share aria-label="${share}" title="${share}">${icon(Share2)}</button>
+ <span class="share-feedback" role="status" aria-live="polite"></span>
  </div></header>
  <div class="grid">
  <div class="card profile"><a class="profile-link" data-view="profil" href="${urlFor("profil", lang)}" aria-label="${t("À propos de Thomas Prud’homme", "About Thomas Prud’homme")}"></a>

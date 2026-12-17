@@ -112,6 +112,16 @@ export function initContact(
       show("error");
     }
   }
+  const topics = form.querySelectorAll<HTMLButtonElement>("[data-reason]");
+  topics.forEach((button) => {
+    button.onclick = () => {
+      if (pending) return;
+      const active = button.getAttribute("aria-pressed") === "true";
+      topics.forEach((option) =>
+        option.setAttribute("aria-pressed", String(!active && option === button)),
+      );
+    };
+  });
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (pending || !live || !token) return;
@@ -137,6 +147,8 @@ export function initContact(
           name,
           email,
           message,
+          reason: form.querySelector<HTMLElement>('[data-reason][aria-pressed="true"]')?.dataset
+            .reason,
           lang,
           token,
         }),

@@ -123,7 +123,7 @@ main {
 .wordmark,
 .tools,
 .seg,
-.audio,
+:is(.audio, .share),
 .seg :is(button, a),
 .actions a,
 nav a,
@@ -187,13 +187,13 @@ time {
   font-size: clamp(14px, 1.1vw, 19px);
 }
 .seg,
-.audio {
+:is(.audio, .share) {
   background: var(--panel);
   border-radius: 100px;
   padding: 4px;
 }
 .seg :is(button, a),
-.audio {
+:is(.audio, .share) {
   justify-content: center;
   border-radius: 99px;
   height: clamp(33px, min(2.7vw, 4.5vh), 46px);
@@ -203,15 +203,15 @@ time {
     color 0.2s,
     background 0.2s;
 }
-.audio {
+:is(.audio, .share) {
   min-width: 0;
   height: clamp(41px, min(2.7vw + 8px, 4.5vh + 8px), 54px);
   aspect-ratio: 1;
 }
 .seg [aria-current="page"],
 .seg [aria-pressed="true"],
-.audio:hover,
-.audio:focus-visible {
+:is(.audio, .share):hover,
+:is(.audio, .share):focus-visible {
   background: var(--yellow);
   color: #111;
 }
@@ -634,7 +634,7 @@ nav a:active {
     height: 31px;
     min-width: 33px;
   }
-  .audio {
+  :is(.audio, .share) {
     height: 37px;
   }
   .grid {
@@ -811,7 +811,7 @@ nav a:active {
     min-width: 32px;
     height: 25px;
   }
-  .audio {
+  :is(.audio, .share) {
     height: 33px;
   }
   .name {
@@ -1432,5 +1432,116 @@ main.reading {
 @media (forced-colors: active) {
   :focus-visible {
     outline: 3px solid Highlight !important;
+  }
+}
+.tools {
+  position: relative;
+  z-index: 5;
+}
+.share-feedback:not(:empty) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (min-width: 620px) and (max-width: 810px) {
+  .wordmark time {
+    display: none;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools .seg > :is(a, button) {
+    min-width: 36px;
+  }
+}
+@media (max-width: 440px) {
+  .tools {
+    gap: 4px;
+  }
+  .tools .seg > :is(a, button) {
+    min-width: clamp(28px, calc(18vw - 34px), 44px);
+  }
+  .tools button:is(.audio, .share) {
+    width: clamp(34px, calc(25vw - 46px), 44px);
+    min-width: 0;
+    height: clamp(34px, calc(25vw - 46px), 44px);
+    min-height: 0;
+  }
+}
+@media (max-width: 359px) {
+  .wordmark svg {
+    width: 34px;
+  }
+  .tools .seg > :is(a, button) {
+    min-width: 28px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] .grid > * {
+    animation: arrive 660ms cubic-bezier(0.18, 0.86, 0.22, 1) var(--delay, 0ms) backwards;
+  }
+  [data-intro] .profile {
+    --dx: -14px;
+    --dy: 12px;
+    transform-origin: 35% 60%;
+  }
+  [data-intro] .kategora {
+    --delay: 80ms;
+    --dy: 22px;
+  }
+  [data-intro] .swiss {
+    --delay: 160ms;
+    --dx: 16px;
+  }
+  [data-intro] .tom {
+    --delay: 215ms;
+    --dx: 10px;
+  }
+  [data-intro] .journey {
+    --delay: 265ms;
+  }
+  [data-intro] .actions {
+    --delay: 325ms;
+  }
+  [data-intro] nav {
+    --delay: 385ms;
+  }
+  [data-intro] .profile .portrait {
+    animation: portrait-in 610ms var(--ease) 115ms backwards;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translate(var(--dx, 0), var(--dy, 16px)) scale(0.94);
+    }
+    65% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(0, 0) scale(1);
+    }
+  }
+  @keyframes portrait-in {
+    from {
+      opacity: 0;
+      scale: 0.79;
+      rotate: -5deg;
+    }
+    70% {
+      scale: 1.035;
+      rotate: 1deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
   }
 }
