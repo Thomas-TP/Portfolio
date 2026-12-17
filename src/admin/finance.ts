@@ -8,7 +8,7 @@ type Linked = {
   stocks?: string[];
   published: boolean;
 };
-type Data = Linked | { connected: false };
+type Data = Linked | { connected: false; reconnect?: boolean };
 const button = (action: string, label: string, primary = false) =>
   `<button type="button" class="${primary ? "primary" : "secondary"}" data-task="${action}">${label}</button>`;
 export function mountFinance(
@@ -29,7 +29,9 @@ export function mountFinance(
   const intro = `<p>Connexion privée en lecture seule. Seuls les noms et les variations sur un jour des deux extrêmes seront publics après validation. Les soldes et quantités restent privés.</p>`;
   function render(data: Data) {
     if (!data.connected) {
-      area.innerHTML = intro + `<footer>${button("start", "Connecter Parqet ↗", true)}</footer>`;
+      area.innerHTML = data.reconnect
+        ? `<p>Parqet a refusé le renouvellement de l’accès. Autorise de nouveau la lecture puis vérifie les titres avant de les republier.</p><footer>${button("disconnect", "Déconnecter")}${button("start", "Reconnecter ↗", true)}</footer>`
+        : intro + `<footer>${button("start", "Connecter Parqet ↗", true)}</footer>`;
       return;
     }
     area.innerHTML = `<label>Portefeuille<select name="portfolio">${data.portfolios.map((p) => `<option value="${esc(p.id)}" ${p.id === data.portfolio ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
@@ -95,7 +97,6 @@ export function mountFinance(
         "<footer>" +
         button("load", "Réessayer") +
         button("disconnect", "Déconnecter") +
-        button("start", "Reconnecter ↗") +
         "</footer>";
       status.textContent = e instanceof Error ? e.message : "Erreur de connexion.";
     } finally {

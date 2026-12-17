@@ -30,6 +30,10 @@ type Settings = {
   published?: boolean;
   result?: Movers;
   next?: number;
+  busyUntil?: number;
+  failures?: number;
+  reconnect?: boolean;
+  failure?: { stage: string; status: number; at: number; reason?: string };
 };
 type Pending = { client: string; verifier: string; state: string; nonce: string; until: number };
 type Source = { name: string; isin: string; change: Picked | null };
@@ -68,6 +72,15 @@ export function extremes(items: Source[], stocks: string[], now = Date.now()): M
   }
   return { up, down, updated: now };
 }
+class ProviderError extends Error {
+  constructor(
+    readonly path: string,
+    readonly status: number,
+    readonly reason?: string,
+  ) {
+    super("Parqet unavailable");
+  }
+}
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const r = await fetch(provider + path, {
     ...init,
@@ -76,7 +89,20 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
     redirect: "manual",
     signal: AbortSignal.timeout(9000),
   });
-  if (!r.ok) throw Error("Parqet unavailable");
+  if (!r.ok) {
+    const body = await r.json().catch(() => null);
+    // Only retain known codes, never the response body or error description.
+    const reason = [
+      "invalid_grant",
+      "invalid_request",
+      "invalid_client",
+      "invalid_scope",
+      "unsupported_grant_type",
+      "account_unavailable",
+      "insufficient_permissions",
+    ].find((code) => code === (body?.error ?? body?.code));
+    throw new ProviderError(path, r.status, reason);
+  }
   return r.json();
 }
 async function exchange(client: string, data: Record<string, string>): Promise<Token> {
@@ -87,6 +113,7 @@ async function exchange(client: string, data: Record<string, string>): Promise<T
     scope?: string;
   }>("/oauth2/token", {
     method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body: new URLSearchParams({ ...data, client_id: client }),
   });
   const refresh = res.refresh_token || data.refresh_token;
@@ -192,26 +219,51 @@ async function connection(bucket: R2Bucket) {
     if (!next) throw Error("Concurrent update");
     etag = next.etag;
   }
-  async function access() {
-    if (data.auth.expires < Date.now() + 60000) {
-      data.auth = await exchange(data.auth.client, {
-        grant_type: "refresh_token",
-        refresh_token: data.auth.refresh,
-      });
+  // Claim the same short lease for the admin and the public site before
+  // either can exchange a rotating refresh token. Crashes expire automatically.
+  async function claim() {
+    if ((data.busyUntil ?? 0) > Date.now()) return false;
+    data.busyUntil = Date.now() + 60000;
+    try {
       await save();
+      return true;
+    } catch {
+      return false;
     }
-    return { Authorization: "Bearer " + data.auth.access, "Content-Type": "application/json" };
+  }
+  let renewed = false;
+  async function renew() {
+    data.auth = await exchange(data.auth.client, {
+      grant_type: "refresh_token",
+      refresh_token: data.auth.refresh,
+    });
+    renewed = true;
+  }
+  async function authenticated<T>(path: string, init: RequestInit = {}) {
+    if (!renewed && data.auth.expires <= Date.now() + 60000) await renew();
+    const send = () =>
+      request<T>(path, {
+        ...init,
+        headers: {
+          Authorization: "Bearer " + data.auth.access,
+          "Content-Type": "application/json",
+        },
+      });
+    try {
+      return await send();
+    } catch (error) {
+      if (renewed || !(error instanceof ProviderError) || error.status !== 401) throw error;
+      await renew();
+      return send();
+    }
   }
   async function list() {
-    const { items } = await request<{ items: { id: string; name: string }[] }>("/portfolios", {
-      headers: await access(),
-    });
+    const { items } = await authenticated<{ items: { id: string; name: string }[] }>("/portfolios");
     return items.map(({ id, name }) => ({ id, name }));
   }
   async function selections(portfolio: string) {
-    const { holdings } = await request<{ holdings: Holding[] }>("/performance", {
+    const { holdings } = await authenticated<{ holdings: Holding[] }>("/performance", {
       method: "POST",
-      headers: await access(),
       body: JSON.stringify({
         portfolioIds: [portfolio],
         currency: "CHF",
@@ -220,28 +272,81 @@ async function connection(bucket: R2Bucket) {
     });
     return securities(holdings);
   }
-  return { data, save, list, selections };
+  async function release() {
+    delete data.busyUntil;
+    // Commit the rotated grant even if fetching quotes failed. A conditional
+    // write must never restore data after a disconnect or a new OAuth flow.
+    try {
+      await save();
+    } catch (error) {
+      if (error instanceof Error && error.message === "Concurrent update") throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      await save();
+    }
+  }
+  return { data, claim, release, list, selections };
 }
 export async function market(req: Request, bucket: R2Bucket) {
   if (req.method !== "GET") return new Response(null, { status: 405 });
   return json(await refreshMarket(bucket).catch(() => null));
 }
+function published(data?: Settings) {
+  if (!data?.published || !data.portfolio || !data.stocks?.length || data.reconnect) return null;
+  const { result } = data;
+  if (!result || Date.now() - result.updated > 72 * marketInterval) return null;
+  const stale = !!data.failures || Date.now() - result.updated > marketInterval;
+  return {
+    up: result.up,
+    down: result.down,
+    updated: result.updated,
+    ...(stale && { stale: true }),
+  };
+}
+
+function failed(data: Settings, error: unknown, stage: string) {
+  const status = error instanceof ProviderError ? error.status : 0;
+  if (error instanceof ProviderError) stage = error.path;
+  const reason = error instanceof ProviderError ? error.reason : undefined;
+  data.failure = { stage, status, at: Date.now(), reason };
+  if (stage === "/oauth2/token" && status === 400 && reason === "invalid_grant")
+    data.reconnect = true;
+  console.warn("Parqet sync failed", stage, status, data.reconnect ? "invalid_grant" : "retry");
+}
+
+function updated(data: Settings, result: Movers) {
+  data.result = result;
+  data.next = Date.now() + marketInterval;
+  delete data.failures;
+  delete data.failure;
+}
+
 export async function refreshMarket(bucket: R2Bucket) {
   const conn = await connection(bucket);
-  if (!conn?.data.published || !conn.data.stocks || !conn.data.portfolio) return null;
-  const { data, save, selections } = conn;
-  const stocks = conn.data.stocks,
-    portfolio = conn.data.portfolio;
-  if ((data.next || 0) <= Date.now()) {
-    data.next = Date.now() + marketInterval;
-    await save();
-    data.result = extremes(await selections(portfolio), stocks);
-    await save();
+  if (!conn) return null;
+  const { data, claim, release, selections } = conn;
+  if (!data.published || !data.stocks?.length || !data.portfolio || data.reconnect) return null;
+  // Older records advanced "next" even on a failed sync. A successful
+  // result is fresh for at most one interval, unless a retry is backing off.
+  const due =
+    data.failures || !data.result
+      ? data.next
+      : Math.min(data.next ?? 0, data.result.updated + marketInterval);
+  if ((due ?? 0) > Date.now() || (data.busyUntil ?? 0) > Date.now()) return published(data);
+  if (!(await claim())) return published((await connection(bucket))?.data);
+  try {
+    const items = await selections(data.portfolio);
+    updated(data, extremes(items, data.stocks));
+  } catch (error) {
+    failed(data, error, "market");
+    data.failures = Math.min(3, (data.failures ?? 0) + 1);
+    data.next = Date.now() + [5, 15, 60][data.failures - 1] * 60000;
   }
-  const result = data.result;
-  if (!result || Date.now() - result.updated > 2 * marketInterval || !(result.up || result.down))
-    return null;
-  return result;
+  try {
+    await release();
+  } catch {
+    return published((await connection(bucket))?.data);
+  }
+  return published(data);
 }
 export async function financeAdmin(req: Request, bucket: R2Bucket) {
   const path = new URL(req.url).pathname;
@@ -264,41 +369,55 @@ export async function financeAdmin(req: Request, bucket: R2Bucket) {
     }
     const conn = await connection(bucket);
     if (!conn) return json({ connected: false });
-    const { data, save, list, selections } = conn;
-    if (action === "pause") {
-      data.published = false;
-      delete data.result;
-      await save();
+    const { data, claim, release, list, selections } = conn;
+    if (!(await claim()))
+      return json({ error: "Actualisation en cours. Réessaie dans un instant." }, 409);
+    try {
+      if (action === "pause") {
+        data.published = false;
+        delete data.result;
+      }
+      if (data.reconnect) return reconnect();
+      const portfolios = await list();
+      const portfolio = String(form.get("portfolio") || data.portfolio || portfolios[0]?.id || "");
+      if (!portfolios.some((p) => p.id === portfolio))
+        return json({ error: "Aucun portefeuille accessible." }, 422);
+      const items = await selections(portfolio);
+      const stocks =
+        action === "publish"
+          ? items.filter((i) => form.getAll("isin").includes(i.isin)).map((i) => i.isin)
+          : data.portfolio === portfolio
+            ? data.stocks
+            : undefined;
+      if (action === "publish") {
+        if (!stocks?.length) return json({ error: "Sélectionne au moins une action." }, 400);
+        data.portfolio = portfolio;
+        data.stocks = stocks;
+        data.published = true;
+        updated(data, extremes(items, stocks));
+      }
+      return json({
+        connected: true,
+        portfolios,
+        portfolio,
+        items,
+        stocks,
+        published: data.published && data.portfolio === portfolio,
+      });
+    } catch (error) {
+      failed(data, error, "admin");
+      if (data.reconnect) return reconnect();
+      throw error;
+    } finally {
+      await release();
     }
-    const portfolios = await list();
-    const portfolio = String(form.get("portfolio") || data.portfolio || portfolios[0]?.id || "");
-    if (!portfolios.some((p) => p.id === portfolio))
-      return json({ error: "Aucun portefeuille accessible." }, 422);
-    const items = await selections(portfolio);
-    const stocks =
-      action === "publish"
-        ? items.filter((i) => form.getAll("isin").includes(i.isin)).map((i) => i.isin)
-        : data.portfolio === portfolio
-          ? data.stocks
-          : undefined;
-    if (action === "publish") {
-      if (!stocks?.length) return json({ error: "Sélectionne au moins une action." }, 400);
-      data.portfolio = portfolio;
-      data.stocks = stocks;
-      data.result = extremes(items, stocks);
-      data.published = true;
-      data.next = Date.now() + marketInterval;
-      await save();
-    }
-    return json({
-      connected: true,
-      portfolios,
-      portfolio,
-      items,
-      stocks,
-      published: data.published && data.portfolio === portfolio,
-    });
   } catch {
-    return json({ error: "Parqet indisponible. Réessaie ou reconnecte ton compte." }, 502);
+    return json(
+      { error: "Parqet est temporairement indisponible. Réessaie dans quelques minutes." },
+      502,
+    );
   }
+}
+function reconnect() {
+  return json({ connected: false, reconnect: true });
 }

@@ -67,21 +67,34 @@ export default {
     ctx: import("@cloudflare/workers-types").ExecutionContext,
   ) {
     const { pathname } = new URL(request.url);
+    // Finish rotating the authorization even when a visitor closes the page.
+    function persist<T>(operation: Promise<T>) {
+      ctx.waitUntil(
+        operation.then(
+          () => {},
+          () => {},
+        ),
+      );
+      return operation;
+    }
     if (pathname === "/api/contact") return contact(request, env, fetch, ctx);
     if (pathname === "/api/check") return check(request);
     try {
       if (pathname === "/api/activity/overview") {
         if (request.method !== "GET") return fail(405);
-        return Response.json(await overview(env.CV), { headers });
+        return Response.json(await persist(overview(env.CV)), { headers });
       }
       if (pathname === "/api/activity/running") return await running(request, env.CV);
-      if (pathname === "/api/activity/markets") return await market(request, env.CV);
+      if (pathname === "/api/activity/markets") return await persist(market(request, env.CV));
       if (pathname.startsWith("/api/activity/")) return await activity(request, ctx);
       if (pathname === "/cv/" || pathname === "/en/resume/")
         return await renderProfile(request, env, documents(request, env));
       if (pathname.endsWith("/") && !pathname.startsWith("/admin") && !pathname.startsWith("/api/"))
         return await renderProfile(request, env);
-      return await documents(request, env);
+      const response = documents(request, env);
+      if (pathname === "/admin/api/parqet" || pathname === "/admin/parqet/callback")
+        return await persist(response);
+      return await response;
     } catch {
       return new Response("Service indisponible", { status: 503, headers });
     }

@@ -160,7 +160,17 @@ export function activate(
         minute: "2-digit",
         timeZone: "Europe/Zurich",
       });
-      markets.innerHTML = `<strong>${t("Mes actions · 1 jour", "My stocks · 1 day")}</strong>${[result.up, result.down].map((v, i) => (v ? `<div class="move"><span><small>${i ? t("Plus forte baisse", "Biggest decline") : t("Plus forte hausse", "Biggest gain")}</small>${esc(v.name)}</span><b>${fmt.format(v.pct / 100)}</b><small>${date.format(new Date(v.at))}</small></div>` : "")).join("")}<small>${t("Cours en CHF · Heure suisse · Données différées possibles", "Prices in CHF · Swiss time · Quotes may be delayed")} · <a href="https://www.parqet.com/" target="_blank" rel="noopener">Parqet ↗</a></small>`;
+      const heading = result.stale
+        ? t("Mes actions · Dernier relevé", "My stocks · Last update")
+        : t("Mes actions · 1 jour", "My stocks · 1 day");
+      const notice = result.stale
+        ? `<small>${t("Variations sur un jour relevées le ", "One-day changes recorded on ")}${date.format(new Date(result.updated))}</small>`
+        : "";
+      const empty =
+        !result.up && !result.down
+          ? `<small>${t("Aucune variation disponible pour cette séance.", "No price changes available for this session.")}</small>`
+          : "";
+      markets.innerHTML = `<strong>${heading}</strong>${notice}${empty}${[result.up, result.down].map((v, i) => (v ? `<div class="move"><span><small>${i ? t("Plus forte baisse", "Biggest decline") : t("Plus forte hausse", "Biggest gain")}</small>${esc(v.name)}</span><b>${fmt.format(v.pct / 100)}</b><small>${date.format(new Date(v.at))}</small></div>` : "")).join("")}<small>${t("Cours en CHF · Heure suisse · Données différées possibles", "Prices in CHF · Swiss time · Quotes may be delayed")} · <a href="https://www.parqet.com/" target="_blank" rel="noopener">Parqet ↗</a></small>`;
     } catch {
       markets.replaceChildren();
     }
